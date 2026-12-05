@@ -295,3 +295,5 @@ step4_sbt.pkl
 # /REPORT-LATEX/
 # Exploratory LLM-input ablations for the journal (run at Hieu's request); never commit.
 /ext20-input-ablations/
+# Review pages, notes and tools for chapter reviews; never commit.
+/REPORT-LATEX/review/
