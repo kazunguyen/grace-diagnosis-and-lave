@@ -4,7 +4,7 @@
 
 Nhiều nghiên cứu nhận thấy các lỗ hổng cùng loại thường lặp lại những mô thức chung về cấu trúc, cú pháp và ngữ nghĩa trong mã nguồn \cite{Yamaguchi2011Extrapolation,Yamaguchi2012ACSAC}. Danh mục CWE của MITRE cũng phản ánh điều này: lỗ hổng được phân thành các kiểu điểm yếu lặp lại ở nhiều phần mềm khác nhau \cite{MITRECWE}. Nhiều kiểu trong số đó gắn với những thao tác quen thuộc như cấp phát, giải phóng và sao chép bộ nhớ, đọc dữ liệu đầu vào, hay truy cập mảng và con trỏ mà thiếu kiểm tra điều kiện. Một nghiên cứu khác của Yamaguchi và cộng sự cũng chỉ ra rằng hầu hết các lỗ hổng được báo cáo cho nhân Linux năm 2012 có thể mô tả bằng các truy vấn duyệt trên đồ thị CPG \cite{Yamaguchi2014CPG}. Rút ra từ những quan sát này, nhiều công trình đã đề xuất các đặc trưng của mã nguồn để phát hiện lỗ hổng, gồm các chỉ số tĩnh đếm trực tiếp trên văn bản của hàm \cite{Shin2011Metrics,Chowdhury2011Metrics}, các vector biểu diễn của mã do mô hình học sâu tạo ra \cite{Feng2020CodeBERT,Wang2021CodeT5}, và các bộ phân loại có giám sát huấn luyện trên biểu diễn của mã \cite{Russell2018Deep}. 
 
-\subsection{Chỉ số tĩnh của mã}
+\subsection{Chỉ số tĩnh của mã}\label{sec:chiso_tinh}
 
 Chỉ số tĩnh là các số đo tính được trực tiếp từ văn bản của mã nguồn mà không cần biên dịch hay chạy chương trình. Chúng phản ánh những dấu hiệu bề mặt của mã, ví dụ kích thước của hàm, mức độ xuất hiện của các cấu trúc điều khiển, các thao tác với con trỏ, mảng và biểu thức, và các lời gọi hàm nhạy cảm như cấp phát, giải phóng hay sao chép bộ nhớ. 
 
@@ -410,7 +410,7 @@ Trong phần kết luận, các tác giả nhận định rằng các nghiên c�
 
 Khi cùng một bài toán có nhiều bộ dự đoán, mỗi bộ cho một điểm số riêng, cần có một quy tắc để gộp các điểm đó thành một dự đoán cuối cùng. Quy tắc đó có thể cố định, như lấy trung bình hoặc bỏ phiếu đa số, hoặc được học từ dữ liệu có nhãn. Theo hướng học từ dữ liệu, em trình bày phương pháp stacking, là phương pháp học từ tín hiệu của nhiều nguồn, cùng hai công cụ mà phương pháp LAVE ở Chương~\ref{chap:lave} sử dụng: hồi quy logistic có regularization và biến tương tác.
 
-\subsection{Stacking và meta-learner}
+\subsection{Stacking và meta-learner}\label{sec:stacking}
 
 Stacking, hay stacked generalization, do Wolpert đề xuất \cite{Wolpert1992Stacked}, là phương pháp bắt đầu từ các bộ dự đoán cơ sở (level-0) được huấn luyện trên dữ liệu gốc, sau đó một mô hình thứ hai, gọi là meta-learner (level-1), nhận đầu ra của các bộ cơ sở làm đầu vào và học dự đoán nhãn. Breiman xét trường hợp meta-learner là tổ hợp tuyến tính của các bộ cơ sở với hệ số không âm, được ước lượng từ dự đoán thu bằng kiểm tra chéo \cite{Breiman1996Stacked}. Ting và Witten cho thấy meta-learner đơn giản như mô hình tuyến tính thường đủ tốt, và khi đầu vào của meta-learner là xác suất mà các bộ cơ sở dự đoán thì kết quả tốt hơn so với khi đầu vào chỉ là nhãn cứng mà các bộ đó dự đoán \cite{Ting1999Stacking}.
 
@@ -420,7 +420,7 @@ Stacking có hai ưu điểm. Meta-learner chỉ có vài biến đầu vào (in
 
 Về hạn chế, stacking không bảo đảm tốt hơn các lựa chọn đơn giản. Džeroski và Ženko báo cáo rằng các phương pháp stacking có sẵn khi đó, ở trường hợp tốt nhất, chỉ ngang với việc chọn bộ cơ sở tốt nhất bằng kiểm tra chéo \cite{Dzeroski2004Stacking}, nên bộ cơ sở tốt nhất cần được dùng làm mốc so sánh. Stacking cũng tốn thêm công sức, vì phải huấn luyện bộ cơ sở nhiều lần để có dự đoán out-of-fold, và kết quả phụ thuộc vào cả cách chọn meta-learner lẫn cách chia fold.
 
-\subsection{Hồi quy logistic có regularization}
+\subsection{Hồi quy logistic có regularization}\label{sec:logistic_l2}
 
 Hồi quy logistic là mô hình xác suất thường dùng cho phân loại nhị phân: mô hình ước lượng xác suất một mẫu thuộc lớp dương từ tổ hợp tuyến tính của các biến đầu vào. Trọng số được học từ dữ liệu có nhãn.
 Với một mẫu, mô hình đi qua các bước ở Hình~\ref{fig:logistic_pipeline}: nhân từng biến đầu vào $x_j$ với trọng số $w_j$, cộng các tích và một hằng số $b$ thành $z$, đưa $z$ qua hàm sigmoid $\sigma(z) = 1/(1+e^{-z})$ để được xác suất $p$, rồi so $p$ với một ngưỡng $\tau$ để ra nhãn \cite{Hastie2009ESL}. Hàm sigmoid chỉ có tác dụng ép $z$ về khoảng từ 0 đến 1. Trọng số $w_j$ dương nghĩa là biến đầu vào $x_j$ càng lớn thì xác suất càng cao, âm thì ngược lại, nên mô hình dễ đọc. Vì nhẹ và cho ra xác suất, hồi quy logistic cũng là lựa chọn phổ biến cho meta-learner.
@@ -440,7 +440,7 @@ trong đó $\ell$ là loss của hồi quy logistic, $p_i$ là xác suất mô h
 
 Regularization có một số điều kiện và cái giá đi kèm. Mức phạt phụ thuộc độ lớn của hệ số, nên các biến đầu vào phải được đưa về cùng thang đo trước khi huấn luyện. Hệ số $\lambda$ không tự suy ra được mà phải chọn bằng kiểm tra chéo. Các hệ số bị co về 0 nên xác suất dự đoán có thể bị lệch so với xác suất thực, và các hệ số không còn dùng được cho suy diễn thống kê theo cách của hồi quy không có regularization \cite{Hastie2009ESL}. Ngoài ra, mô hình vẫn tuyến tính theo các biến đầu vào, nên không biểu diễn được quan hệ phi tuyến giữa chúng nếu không thêm biến mới.
 
-\subsection{Biến tương tác}
+\subsection{Biến tương tác}\label{sec:bien_tuongtac}
 
 Trong hồi quy logistic, mỗi biến đầu vào tác động lên kết quả theo một mức cố định, không phụ thuộc giá trị của các biến khác, nên mô hình không học được trường hợp tác động của một biến thay đổi theo biến khác. Để khắc phục, có thể thêm các biến tương tác, thường là tích của hai biến đầu vào, vào mô hình như một biến mới.
 Cụ thể, với hai biến đầu vào $x_1$ và $x_2$, tổng $z$ ở Hình~\ref{fig:logistic_pipeline} khi thêm biến tích trở thành $z = b + w_1 x_1 + w_2 x_2 + w_{12} x_1 x_2$. Khi đó mức thay đổi của $z$ theo $x_1$ bằng $w_1 + w_{12} x_2$, tức phụ thuộc vào giá trị của $x_2$ \cite{Aiken1991Interactions}. Vì mô hình vẫn tuyến tính theo các trọng số, cách huấn luyện, regularization và cách đọc trọng số không đổi.
