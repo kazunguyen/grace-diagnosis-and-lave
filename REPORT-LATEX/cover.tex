@@ -1,31 +1,72 @@
+\newcommand{\uetcoverframe}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[line width=3pt]
+      ($(current page.north west)+(25mm,-20mm)$)
+      rectangle
+      ($(current page.south east)+(-15mm,20mm)$);
+    \draw[line width=1pt]
+      ($(current page.north west)+(26.5mm,-21.5mm)$)
+      rectangle
+      ($(current page.south east)+(-16.5mm,21.5mm)$);
+  \end{tikzpicture}%
+}
+
+% ==================== TRANG BÌA NGOÀI ====================
 \begin{titlepage}
 \thispagestyle{empty}
+\uetcoverframe
 \begin{center}
 {\large\bfseries ĐẠI HỌC QUỐC GIA HÀ NỘI}\\[0.12cm]
 {\large\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}
 
-\vspace{0.8cm}
+\vspace{1.0cm}
 \includegraphics[width=3.2cm]{UET_VNU_logo_highres.png}
 
-\vspace{1.0cm}
-{\Large\bfseries NGUYỄN QUANG DŨNG}\\[0.35cm]
-{\normalsize Mã sinh viên: 23021497}
+\vspace{1.2cm}
+{\Large\bfseries NGUYỄN QUANG DŨNG}
 
-\vspace{1.0cm}
-\rule{0.86\textwidth}{0.7pt}\\[0.45cm]
-{\LARGE\bfseries NGHIÊN CỨU TÁI LẬP VÀ ĐÁNH GIÁ VỀ}\\[0.18cm]
-{\Large\bfseries PHÁT HIỆN LỖ HỔNG MÃ NGUỒN BẰNG}\\[0.18cm]
-{\Large\bfseries MÔ HÌNH NGÔN NGỮ LỚN}\\[0.45cm]
-\rule{0.86\textwidth}{0.7pt}
+\vspace{1.8cm}
+{\LARGE\bfseries
+NGHIÊN CỨU TÁI LẬP VÀ ĐÁNH GIÁ VỀ\\[0.22cm]
+PHÁT HIỆN LỖ HỔNG MÃ NGUỒN BẰNG\\[0.22cm]
+MÔ HÌNH NGÔN NGỮ LỚN}
 
-\vspace{0.7cm}
+\vspace{1.8cm}
 {\large\bfseries KHÓA LUẬN TỐT NGHIỆP ĐẠI HỌC HỆ CHÍNH QUY}\\[0.45cm]
-{\large Ngành: Công nghệ Thông tin}
+{\large Ngành: Khoa học máy tính}
 
-\vspace{0.65cm}
-\begin{flushleft}
-\hspace{4.5cm}\textbf{Cán bộ hướng dẫn:} TS. Nguyễn Đại Thọ
-\end{flushleft}
+\vfill
+{\large HÀ NỘI -- 2026}
+\end{center}
+\end{titlepage}
+
+% ==================== TRANG BÌA LÓT ====================
+\begin{titlepage}
+\thispagestyle{empty}
+\uetcoverframe
+\begin{center}
+{\large\bfseries ĐẠI HỌC QUỐC GIA HÀ NỘI}\\[0.12cm]
+{\large\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}
+
+% Nếu muốn hiển thị lại logo ở trang bìa lót, bỏ chú thích dòng dưới và giảm \vspace phía sau:
+% \vspace{0.9cm}
+% \includegraphics[width=3.2cm]{UET_VNU_logo_highres.png}
+
+\vspace{1.8cm}
+{\Large\bfseries NGUYỄN QUANG DŨNG}
+
+\vspace{2.0cm}
+{\LARGE\bfseries
+NGHIÊN CỨU TÁI LẬP VÀ ĐÁNH GIÁ VỀ\\[0.22cm]
+PHÁT HIỆN LỖ HỔNG MÃ NGUỒN BẰNG\\[0.22cm]
+MÔ HÌNH NGÔN NGỮ LỚN}
+
+\vspace{1.8cm}
+{\large\bfseries KHÓA LUẬN TỐT NGHIỆP ĐẠI HỌC HỆ CHÍNH QUY}\\[0.45cm]
+{\large Ngành: Khoa học máy tính}
+
+\vspace{1.5cm}
+{\large\textbf{Cán bộ hướng dẫn:} TS. Nguyễn Đại Thọ}
 
 \vfill
 {\large HÀ NỘI -- 2026}

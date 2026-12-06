@@ -35,9 +35,10 @@
 
 % \subsection{Chỉ số và khoảng tin cậy}
 
-Chương này dùng ba chỉ số. AUROC đo khả năng xếp hạng, như đã trình bày ở Mục~\ref{sec:vande}, và không phụ thuộc ngưỡng. AP (average precision, độ chính xác trung bình) cũng chỉ phụ thuộc thứ tự các hàm, nhưng thưởng nhiều hơn khi hàm có lỗ hổng nằm ở đầu danh sách. MCC (Matthews correlation coefficient) đo tương quan giữa nhãn dự đoán và nhãn thật tại ngưỡng đã khóa, tính từ cả bốn ô của ma trận nhầm lẫn.
+Chương này dùng ba chỉ số. AUROC đo khả năng xếp hạng, như đã trình bày ở Mục~\ref{sec:vande}, và không phụ thuộc ngưỡng. AP (average precision, độ chính xác trung bình) cũng chỉ phụ thuộc thứ tự các hàm, nhưng thưởng nhiều hơn khi hàm có lỗ hổng nằm ở đầu danh sách. MCC (Matthews correlation coefficient) đo tương quan giữa nhãn dự đoán và nhãn thật tại ngưỡng đã khóa, tính từ cả bốn kết quả cơ bản của ma trận nhầm lẫn.
 
 % Để so hai mô hình, em dùng lại hiệu số $\Delta_M(A,B)$ và khoảng tin cậy 95\% (CI) bằng bootstrap ghép cặp theo nhóm đã định nghĩa ở Mục~\ref{sec:ketqua_rq}, với cùng 5.000 lượt và seed 20261117. Split test có 2.732 hàm Devign và 2.274 hàm ReVeal.
+Toàn bộ mã nguồn tái lập và chẩn đoán GRACE, quy trình huấn luyện và đánh giá LAVE cùng mô hình đối chứng PQVE, các bản ghi kết quả và manifest kiểm chứng (SHA-256) của khóa luận được công bố công khai tại \url{https://github.com/kazunguyen/grace-diagnosis-and-lave}.
 
 \section{Kết quả chính}\label{sec:kq_chinh}
 
@@ -236,5 +237,3 @@ Dù dùng LLM nào, chi phí 14 lượt gọi cho mỗi hàm vẫn là rào cả
 Bên cạnh việc thay đổi LLM, hướng thứ tư là mở rộng sang các ngôn ngữ lập trình khác ngoài C/C++. Khối tín hiệu từ GRACE gần như không phụ thuộc vào ngôn ngữ, nên phần chính cần thay là 26 chỉ số tĩnh, vốn được thiết kế riêng cho các thao tác bộ nhớ của C/C++.
 
 Cuối cùng, hướng thứ năm là chuyển từ dự đoán sang xác định nguyên nhân gây lỗ hổng. Thay vì đổi nhãn của ví dụ, có thể lần lượt sửa từng câu lệnh của hàm và đo mức thay đổi điểm của LLM, rồi so các câu lệnh làm điểm thay đổi nhiều nhất với các dòng được sửa trong bản vá, như dữ liệu của Big-Vul \cite{Fan2020BigVul}.
-
-\textbf{Mã nguồn và khả năng tái lập:} Toàn bộ mã nguồn tái lập và chẩn đoán GRACE, quy trình huấn luyện và đánh giá LAVE cùng mô hình đối chứng PQVE, các bản ghi kết quả và manifest kiểm chứng (SHA-256) của khóa luận được công bố công khai tại \url{https://github.com/kazunguyen/grace-diagnosis-and-lave}.
