@@ -63,25 +63,25 @@
 % \end{table}
 % % Nhãn nhiễu, trùng lặp, cặp bản có lỗi/đã sửa (Croft et al., Risse và Böhme, Ding et al.).
 
-\subsection{Dữ liệu và kho demo}
+\subsection{Dữ liệu và split train đã làm sạch}
 
-Do tài nguyên có hạn, em chỉ tái lập GRACE trên hai bộ dữ liệu Devign \cite{Zhou2019Devign} và ReVeal \cite{Chakraborty2022ReVeal}, với phiên bản cố định \cite{DetectVulDevignHF,ClaudiosReVealHF}. Cả hai bộ dữ liệu đều đã được chia sẵn thành ba split train, validation và test, theo tỷ lệ gần 8:1:1. Số hàm và tỷ lệ hàm có lỗ hổng của từng tập được nêu ở Bảng~\ref{tab:thongke}: Devign gần cân bằng giữa hai lớp, còn ReVeal lệch lớp mạnh. Split validation và split test được giữ nguyên.
+Do tài nguyên có hạn, em chỉ tái lập GRACE trên hai bộ dữ liệu Devign \cite{Zhou2019Devign} và ReVeal \cite{Chakraborty2022ReVeal}, với phiên bản cố định \cite{DetectVulDevignHF,ClaudiosReVealHF}. Cả hai bộ dữ liệu đều đã được chia sẵn thành ba split train, validation và test, theo tỷ lệ gần 8:1:1. Số hàm và tỷ lệ hàm có lỗ hổng của từng split được nêu ở Bảng~\ref{tab:thongke}: Devign gần cân bằng giữa hai lớp, còn ReVeal lệch lớp mạnh. Split validation và split test được giữ nguyên.
 
 {\footnotesize
 \singlespacing
 \setlength{\tabcolsep}{3.5pt}
 \begin{longtable}{@{}llrrrrrr@{}}
-\caption{Số hàm của hai bộ dữ liệu theo từng tập, trước và sau khi làm sạch \cite{KQReportFacts}.}\label{tab:thongke}\\
+\caption[Số hàm của hai bộ dữ liệu theo từng split, trước và sau khi làm sạch.]{Số hàm của hai bộ dữ liệu theo từng split, trước và sau khi làm sạch \cite{KQReportFacts}.}\label{tab:thongke}\\
 \toprule
  &  & \multicolumn{2}{c}{Số hàm} & \multicolumn{2}{c}{Có lỗ hổng} & \multicolumn{2}{c}{Tỷ lệ có lỗ hổng} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
-Bộ dữ liệu & Tập & Gốc & Sau khi làm sạch & Gốc & Sau khi làm sạch & Gốc & Sau khi làm sạch \\
+Bộ dữ liệu & Split & Gốc & Sau khi làm sạch & Gốc & Sau khi làm sạch & Gốc & Sau khi làm sạch \\
 \midrule
 \endfirsthead
 \toprule
  &  & \multicolumn{2}{c}{Số hàm} & \multicolumn{2}{c}{Có lỗ hổng} & \multicolumn{2}{c}{Tỷ lệ có lỗ hổng} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
-Bộ dữ liệu & Tập & Gốc & Sau khi làm sạch & Gốc & Sau khi làm sạch & Gốc & Sau khi làm sạch \\
+Bộ dữ liệu & Split & Gốc & Sau khi làm sạch & Gốc & Sau khi làm sạch & Gốc & Sau khi làm sạch \\
 \midrule
 \endhead
 \bottomrule
@@ -100,7 +100,7 @@ ReVeal & Train & 18.187 & 17.636 & 1.800 & 1.522 & 9,9\% & 8,6\% \\*
 
 Các tác giả chỉ nêu việc chia dữ liệu theo tỷ lệ 8:1:1, không nói rõ có dùng cách chia sẵn của bộ dữ liệu hay không, và không mô tả bước làm sạch hay loại trùng nào \cite{Lu2024GRACE}, và mã nguồn công bố cũng đọc các tệp đã xử lý sẵn mà không có bước này. Do vậy, bản tái lập dùng đúng ba split đã chia sẵn. Split train vẫn được làm sạch để bảo đảm chất lượng của các ví dụ mà GRACE truy xuất từ split này. Nếu train chứa bản trùng chính xác của một hàm ở validation hoặc test thì ví dụ truy xuất sẽ là chính hàm đích kèm nhãn thật, và điểm của mô hình phản ánh việc chép nhãn chứ không phải khả năng phát hiện lỗ hổng. Các bộ dữ liệu lỗ hổng vốn có mã trùng lặp và nhãn nhiễu, và sự trùng lặp này làm rò rỉ dữ liệu, khiến hiệu năng bị đánh giá cao hơn thực tế \cite{Croft2023DataQuality}.
 
-Quy trình làm sạch split train như sau. Mã của mỗi hàm được tách thành token C/C++, bỏ chú thích và khác biệt khoảng trắng, giữ nguyên chuỗi và ký tự hằng, rồi băm SHA-256 chuỗi token, trong đó hai hàm cùng giá trị băm được coi là trùng nhau. Một hàm của split train bị loại nếu nó trùng chính xác với một hàm ở split validation hoặc split test, hoặc nếu nó thuộc một nhóm hàm trùng nhau trong split train nhưng mang nhãn khác nhau. Nhóm trùng nhưng cùng nhãn chỉ giữ một bản, là bản có ID nhỏ nhất theo thứ tự từ điển. Kho demo còn lại 21.691 hàm Devign và 17.636 hàm ReVeal. Các arm có thể chọn ví dụ khác nhau, tương đồng hoặc ngẫu nhiên với hàm đích, nhưng đều lấy từ kho này.
+Quy trình làm sạch split train như sau. Mã của mỗi hàm được tách thành token C/C++, bỏ chú thích và khác biệt khoảng trắng, giữ nguyên chuỗi và ký tự hằng, rồi băm SHA-256 chuỗi token, trong đó hai hàm cùng giá trị băm được coi là trùng nhau. Một hàm của split train bị loại nếu nó trùng chính xác với một hàm ở split validation hoặc split test, hoặc nếu nó thuộc một nhóm hàm trùng nhau trong split train nhưng mang nhãn khác nhau. Nhóm trùng nhưng cùng nhãn chỉ giữ một bản, là bản có ID nhỏ nhất theo thứ tự từ điển. Split train đã làm sạch còn lại 21.691 hàm Devign và 17.636 hàm ReVeal, dùng làm nguồn truy xuất ví dụ cho các arm. Các arm có thể chọn ví dụ khác nhau, tương đồng hoặc ngẫu nhiên với hàm đích, nhưng đều lấy từ split này.
 
 \subsection{Tái lập GRACE trên môi trường mới}
 
@@ -109,7 +109,7 @@ Bài báo và mã nguồn công bố khác nhau ở một số phương thức, 
 {\footnotesize
 \singlespacing
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
-\caption{Từng module của GRACE được tái lập theo bài báo, theo mã nguồn hay dựng bổ sung \cite{KQGraceConfig,KQPromptBuilder}.}\label{tab:taplap}\\
+\caption[Từng module của GRACE được tái lập theo bài báo, theo mã nguồn hay dựng bổ sung.]{Từng module của GRACE được tái lập theo bài báo, theo mã nguồn hay dựng bổ sung \cite{KQGraceConfig,KQPromptBuilder}.}\label{tab:taplap}\\
 \toprule
 Module & Bài báo & Mã nguồn tác giả & Bản tái lập \\
 \midrule
@@ -125,7 +125,7 @@ Module & Bài báo & Mã nguồn tác giả & Bản tái lập \\
 Truy xuất ví dụ: bước ngữ nghĩa & Vector CodeT5, giảm chiều bằng t-SNE, chọn $K$ hàm gần nhất theo khoảng cách L2. & Whitening xuống 256 chiều, chuẩn hóa vector, chọn $K$ ứng viên theo tích vô hướng. & \textbf{Theo mã:} whitening 256 chiều rồi chuẩn hóa. Em nạp CodeT5 đúng bằng lớp \texttt{T5EncoderModel}, không dùng lớp \texttt{RobertaModel} như mã. \\
 Truy xuất ví dụ: bước cú pháp và điểm kết hợp & Độ tương đồng SimSBT với Levenshtein; không nêu $K$ và $\omega$. & Chuỗi AST với \texttt{seqratio}; $K=5$, $\omega=0{,}7$. & \textbf{Theo mã} với $K=5$, $\omega=0{,}7$, giữ lại một ví dụ có điểm cao nhất. \textbf{Dựng bổ sung:} chuỗi AST lấy từ loại nút của CPG, so bằng \texttt{SequenceMatcher} của thư viện chuẩn; loại các hàm trùng chính xác với hàm đích khỏi ứng viên. \\
 Trích xuất CPG & Joern tạo CPG, đưa danh sách nút và cạnh vào prompt. & Không có bước tạo đồ thị; chỉ cung cấp một bản Joern đã biên dịch, không nêu phiên bản. & \textbf{Dựng bổ sung:} chạy Joern trên Linux cho từng hàm và đọc CPG từ bản chụp có SHA-256, vì đổi phiên bản Joern có thể làm đồ thị thay đổi. \\
-Dựng prompt và gọi LLM & Prompt có vai trò, nhiệm vụ, mã đích, đồ thị, ví dụ kèm nhãn; cắt khi vượt 8192 token; LLM trả lời ``Vulnerable'' hoặc ``Non-vulnerable''. & Cắt theo số ký tự (4000 cho mã và ví dụ, 2000 cho nút và cạnh); câu dẫn ví dụ không có chỗ cho nhãn; chỉ nhận câu trả lời ``0'' hoặc ``1''. & \textbf{Theo bài báo:} khung prompt, ví dụ kèm nhãn thật, giới hạn 8192 token đếm bằng tokenizer của mô hình. \textbf{Theo mã:} câu trả lời là một chữ số 1 hoặc 0. \textbf{Dựng bổ sung:} CPG cắt ở 40 nút và 80 cạnh, và điểm dự đoán lấy từ logit thay vì từ câu trả lời. \\
+Dựng prompt và gọi LLM & Prompt có vai trò, nhiệm vụ, mã đích, đồ thị, ví dụ kèm nhãn; cắt khi vượt 8.192 token; LLM trả lời ``Vulnerable'' hoặc ``Non-vulnerable''. & Cắt theo số ký tự (4.000 cho mã và ví dụ, 2.000 cho nút và cạnh); câu dẫn ví dụ không có chỗ cho nhãn; chỉ nhận câu trả lời ``0'' hoặc ``1''. & \textbf{Theo bài báo:} khung prompt, ví dụ kèm nhãn thật, giới hạn 8.192 token đếm bằng tokenizer của mô hình. \textbf{Theo mã:} câu trả lời là một chữ số 1 hoặc 0. \textbf{Dựng bổ sung:} CPG cắt ở 40 nút và 80 cạnh, và điểm dự đoán lấy từ logit thay vì từ câu trả lời. \\
 \end{longtable}
 }
 
@@ -141,20 +141,20 @@ Thứ hai, hai hàm trong cặp chỉ khác nhau ở bản vá, nên chỗ khác
 
 \subsubsection{Xây dựng bộ cặp đối lập}
 
-Cặp ví dụ của B3 được tạo riêng cho từng bộ dữ liệu, chỉ từ split train, qua quy trình ở Hình~\ref{fig:grace_b3_pool}. Với mỗi hàm có lỗ hổng trong split train, em tìm một hàm không có lỗ hổng làm vế đối lập, theo hai cách tùy bộ dữ liệu.
+Cặp ví dụ của B3 được tạo riêng cho từng bộ dữ liệu, chỉ từ split train đã làm sạch. Với mỗi hàm có lỗ hổng trong split train, em tìm một hàm không có lỗ hổng làm vế đối lập theo hai cách tùy bộ dữ liệu; Hình~\ref{fig:grace_b3_pool} minh họa quy trình cho Devign, còn cách dựng cho ReVeal được trình bày ngay bên dưới.
 
-Với Devign, em dựng lại phiên bản sau vá của hàm từ commit sửa lỗi bằng cách tải các bản vá của FFmpeg và QEMU, áp các đoạn thay đổi lên hàm có lỗ hổng, rồi chỉ giữ trường hợp phiên bản sau vá trùng chính xác, sau chuẩn hóa token, với một hàm không có lỗ hổng có sẵn trong kho demo.
+Với Devign, em dựng lại phiên bản sau vá của hàm từ commit sửa lỗi bằng cách tải các bản vá của FFmpeg và QEMU, áp các đoạn thay đổi lên hàm có lỗ hổng, rồi chỉ giữ trường hợp phiên bản sau vá trùng chính xác, sau chuẩn hóa token, với một hàm không có lỗ hổng có sẵn trong split train đã làm sạch.
 
 Với ReVeal, metadata không có commit sửa lỗi nên không dựng lại được bản vá. Thay vào đó với mỗi hàm có lỗ hổng, em truy xuất một hàm không có lỗ hổng tương đồng với nó trong split train, theo phương pháp tương tự như module truy xuất ví dụ của GRACE. Cặp của ReVeal vì vậy chỉ là hai hàm rất giống nhau với nhãn ngược nhau, chứ không phải bản vá đã xác minh.
 
 Key difference của mỗi cặp được dựng theo quy trình gồm các bước sau: tách hai hàm thành chuỗi token rồi so sánh để có danh sách các đoạn thay đổi giữa hai hàm. Mỗi đoạn thay đổi được xếp vào một loại sửa lỗi bằng các luật trên token bị xóa và token được thêm, ví dụ thêm kiểm tra biên khi một điều kiện so sánh có biến kích thước hay chỉ số được thêm vào, thêm kiểm tra con trỏ rỗng, giải phóng tài nguyên, khởi tạo bằng không, đổi kiểu số nguyên hay giới hạn một giá trị kích thước. Các thay đổi chỉ đổi tên biến hoặc thêm từ khóa kiểu không được tính là thay đổi thực chất. Loại có độ ưu tiên cao nhất theo thứ tự cố định được chọn làm thay đổi chính, và mỗi loại gắn với một mô tả yếu điểm tương ứng. Kết quả là key difference có dạng một đoạn văn bản theo mẫu cố định gồm bốn phần: các dòng mã trước khi sửa, các dòng mã sau khi sửa (mỗi bên trích tối đa ba dòng), câu nêu thay đổi chính cùng yếu điểm mà nó gợi ra, và các loại thay đổi phụ nếu có. Với Devign, đoạn văn bản có thêm tiêu đề của commit sửa lỗi, còn ReVeal không có commit nên không có phần này.
 
-Sau khi dựng xong, các cặp ứng viên được duyệt qua hai lượt độc lập theo hai nhóm tiêu chí khác nhau, và chỉ cặp được cả hai lượt chấp thuận mới vào pool. Lượt duyệt thứ nhất kiểm tra hai hàm có đúng là cùng một hàm và chỉ khác nhau tối thiểu hay không (cùng tên hàm, độ giống token từ 0,85 trở lên, không quá sáu thay đổi \cite{KQB3Review}) và key difference có chỉ trích dẫn đúng các dòng mã đã thay đổi hay không. Lượt duyệt thứ hai kiểm tra thay đổi có thuộc một loại sửa lỗi an ninh nhận ra được hay không và không có điều kiện bảo vệ nào bị xóa đi. Loại thay đổi mơ hồ như đổi đối số hay thêm lời gọi hàm chỉ được chấp nhận khi tiêu đề commit nêu tên một yếu điểm. Cuối cùng, nếu nhiều hàm có lỗ hổng cùng được ghép với một hàm không có lỗ hổng duy nhất, em chỉ giữ cặp được chấp thuận đầu tiên và loại các cặp còn lại, để bộ không chứa nhiều cặp có chung mã không có lỗ hổng. Để đảm bảo tính khách quan, cả hai lượt duyệt đều do một trợ lý AI thực hiện theo các tiêu chí trên, không có người duyệt thủ công.
+Sau khi dựng xong, các cặp ứng viên được duyệt qua hai lượt độc lập theo hai nhóm tiêu chí khác nhau, và chỉ cặp được cả hai lượt chấp thuận mới vào pool. Lượt duyệt thứ nhất kiểm tra hai hàm có đúng là cùng một hàm và chỉ khác nhau tối thiểu hay không (cùng tên hàm, độ giống token từ 0,85 trở lên, không quá sáu thay đổi \cite{KQB3Review}) và key difference có chỉ trích dẫn đúng các dòng mã đã thay đổi hay không. Lượt duyệt thứ hai kiểm tra thay đổi có thuộc một loại sửa lỗi an ninh nhận ra được hay không và không có điều kiện bảo vệ nào bị xóa đi. Loại thay đổi mơ hồ như đổi đối số hay thêm lời gọi hàm chỉ được chấp nhận khi tiêu đề commit nêu tên một yếu điểm. Cuối cùng, nếu nhiều hàm có lỗ hổng cùng được ghép với một hàm không có lỗ hổng duy nhất, em chỉ giữ cặp được chấp thuận đầu tiên và loại các cặp còn lại, để bộ không chứa nhiều cặp có chung mã không có lỗ hổng. Để đảm bảo tính khách quan, cả hai lượt duyệt đều do một trợ lý AI thực hiện theo các tiêu chí trên, không có người duyệt thủ công (Bảng~\ref{tab:contrastive_pool}).
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{images/grace_b3_pool.pdf}
-\caption{Quy trình tạo bộ cặp ví dụ đối lập.}
+\caption{Quy trình tạo bộ cặp ví dụ đối lập cho Devign.}
 \label{fig:grace_b3_pool}
 \end{figure}
 
@@ -163,7 +163,7 @@ Sau khi dựng xong, các cặp ứng viên được duyệt qua hai lượt đ�
 {\small
 \singlespacing
 \begin{longtable}{@{}lrr@{}}
-\caption{Kết quả dựng và duyệt bộ cặp ví dụ đối lập \cite{KQReportFacts}.}\label{tab:contrastive_pool}\\
+\caption[Kết quả dựng và duyệt bộ cặp ví dụ đối lập.]{Kết quả dựng và duyệt bộ cặp ví dụ đối lập \cite{KQReportFacts}.}\label{tab:contrastive_pool}\\
 \toprule
  & Devign & ReVeal \\
 \midrule
@@ -199,7 +199,7 @@ Số cặp được dùng ở test & 79 & 145 \\
 
 \subsubsection{Cơ chế truy xuất cặp đối lập cho mỗi mã nguồn đích}
 
-Với mỗi hàm đích $x$ trong split test hoặc split validation, một cặp ví dụ đối lập được chọn theo thuật toán sau: Với mỗi cặp tương đồng trong bộ chính thức, gồm hàm có lỗ hổng $v$ và hàm không có lỗ hổng $n$, em tính điểm của cặp bằng trung bình độ tương đồng Jaccard giữa tập token của $x$ với tập token của từng hàm trong cặp, theo công thức: $(J(T_x,T_v)+J(T_x,T_n))/2$, rồi chọn cặp có điểm cao nhất mà prompt vẫn vừa giới hạn token mà không phải cắt ví dụ hay key difference. 
+Với mỗi hàm đích $x$ trong split test hoặc split validation, một cặp ví dụ đối lập được chọn theo thuật toán sau: Với mỗi cặp tương đồng trong bộ chính thức, gồm hàm có lỗ hổng $v$ và hàm không có lỗ hổng $n$ (Hình~\ref{fig:grace_b3_demo}), em tính điểm của cặp bằng trung bình độ tương đồng Jaccard giữa tập token của $x$ với tập token của từng hàm trong cặp, theo công thức: $(J(T_x,T_v)+J(T_x,T_n))/2$, rồi chọn cặp có điểm cao nhất mà prompt vẫn vừa giới hạn token mà không phải cắt ví dụ hay key difference. 
 
 % Cách chọn này khác với cách truy xuất một demo của GRACE ở ba điểm. Thứ nhất, GRACE tìm ví dụ trong toàn bộ split train đã làm sạch, còn B3 chỉ chọn trong pool cặp đã dựng và duyệt sẵn, nhỏ hơn rất nhiều (84 và 201 cặp). Thứ hai, GRACE chọn theo hai bước, gồm lấy các hàm gần nhất theo vector CodeT5 đã whitening rồi xếp lại bằng điểm kết hợp giữa độ giống token và độ giống AST, còn B3 chỉ dùng độ giống Jaccard trên tập token, không dùng vector nhúng hay AST. Thứ ba, GRACE chỉ giữ một ví dụ nên nhãn của demo phụ thuộc vào hàm tìm được, còn B3 chấm điểm cả hai hàm của cặp, nên cặp được chọn gần hàm đích ở cả vế có lỗ hổng lẫn vế không có. Cách truy xuất của GRACE vẫn được dùng ở một bước khác của B3, là tìm hàm không có lỗ hổng đối lập cho từng hàm có lỗ hổng của ReVeal khi dựng pool (ở trên), chứ không phải để chọn cặp cho hàm đích. Em chọn cách đơn giản hơn ở bước chọn cặp vì pool chỉ có vài trăm cặp, và chưa đo xem cách này có cho demo kém giống hàm đích hơn cách của GRACE hay không.
 
@@ -223,7 +223,7 @@ Bảng~\ref{tab:arm} liệt kê từng arm theo bốn nhóm: B0 (chỉ giữ mã
 {\small
 \singlespacing
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{11.6cm}@{}}
-\caption{Các arm và điểm khác nhau của chúng \cite{KQPromptBuilder}.}\label{tab:arm}\\
+\caption[Các arm và điểm khác nhau của chúng.]{Các arm và điểm khác nhau của chúng \cite{KQPromptBuilder}.}\label{tab:arm}\\
 \toprule
 Arm & Nội dung prompt \\
 \midrule
@@ -240,14 +240,14 @@ B0 & Chỉ có mã nguồn hàm đích; khối CPG và khối demo để trống
 \midrule
 B1 & Mã nguồn đích và CPG của chính hàm đó (tối đa 40 nút, 80 cạnh); khối demo để trống. \\
 B1-full & Như B1, nhưng thay CPG đã cắt bằng đồ thị đầy đủ. \\
-B1-shuf & Như B1, nhưng thay CPG đích bằng CPG của một hàm trong kho demo, ghép gần theo số nút. Chạy ba seed 42, 43, 44. \\
+B1-shuf & Như B1, nhưng thay CPG đích bằng CPG của một hàm trong split train đã làm sạch, ghép gần theo số nút. Chạy ba seed 42, 43, 44. \\
 \midrule
 B2 & Mã nguồn đích, CPG và demo truy xuất gồm mã nguồn cùng nhãn thật. \\
 B2-flip & Như B2, nhưng đảo nhãn thật của demo, giữ nguyên mã demo. \\
 B2-rep & Giữ nguyên prompt B2 từng ký tự, gọi Qwen lại một lượt mới, không dùng lại kết quả đã lưu. \\
 B2-rand & Như B2, nhưng thay demo truy xuất bằng demo của một mẫu ngẫu nhiên trong split train, kèm nhãn thật. Chạy ba seed 42, 43, 44. \\
 B2-nolabel & Như B2, nhưng bỏ nhãn khỏi khối demo, giữ mã demo. \\
-B2-labelonly & Như B2, nhưng khối demo chỉ giữ nhãn, bỏ mã demo và thông tin CPG của demo. \\
+B2-labelonly & Như B2, nhưng khối demo chỉ giữ nhãn, bỏ mã nguồn của demo. \\
 B2-nocpg & Như B2, nhưng bỏ danh sách nút và cạnh CPG của hàm đích, giữ nguyên demo. \\
 \midrule
 B3 & Như B2, nhưng khối demo là một cặp contrastive: demo có lỗ hổng trước, demo không có lỗ hổng sau, kèm phần key difference. \\
@@ -264,7 +264,7 @@ Dựa trên kết quả tổng hợp của các arm thí nghiệm \cite{KQBenchm
 \singlespacing
 \setlength{\tabcolsep}{5pt}
 \begin{longtable}{@{}llcccccc@{}}
-\caption{Kết quả tái lập các arm GRACE trên split test \cite{KQBenchmarkGRACE,KQThresholdsGRACE}, riêng B2-nocpg từ \cite{KQConstantNocpg} và nhóm B3 từ \cite{KQB3Deltas}.}\label{tab:ketqua_arm}\\
+\caption[Kết quả tái lập các arm GRACE trên split test.]{Kết quả tái lập các arm GRACE trên split test \cite{KQBenchmarkGRACE,KQThresholdsGRACE}, riêng B2-nocpg từ \cite{KQConstantNocpg} và nhóm B3 từ \cite{KQB3Deltas}.}\label{tab:ketqua_arm}\\
 \toprule
  & & \multicolumn{3}{c}{Devign} & \multicolumn{3}{c}{ReVeal} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}
@@ -337,7 +337,7 @@ CI chứa 0 và còn chứa mức $\geq \delta$ & Chưa đủ bằng chứng, kh
 
 Biên 0,02 của AUROC là mức tăng nhỏ nhất mà em xem là đáng kể. Khi cận trên của CI nhỏ hơn biên này, ngay cả đầu lạc quan nhất của khoảng tin cậy cũng chưa tới mức đó, nên có thể kết luận $A$ không cải thiện đáng kể so với $B$, mạnh hơn là chỉ nói chưa đủ bằng chứng. Nếu CI nằm hoàn toàn trên 0 nhưng $\Delta < \delta$ mà cận trên vẫn không nhỏ hơn $\delta$, kết quả không thuộc dòng nào của Bảng~\ref{tab:tieuchi}, và em ghi là có khác biệt nhưng chưa tới biên $\delta$. $\Delta$AP và $\Delta$F1 được nêu trong các bảng để tham khảo, không dùng làm tiêu chí. Các mục nhỏ dưới đây đi thẳng vào kết quả bootstrap của từng câu hỏi nghiên cứu.
 
-\subsection{Câu hỏi RQ1 về Tái lập}
+\subsection{Câu hỏi RQ1 về tái lập}
 
 Câu hỏi này có hai vế. Vế thứ nhất hỏi kết quả mà bài báo gốc công bố ở hai thí nghiệm, bỏ đồ thị và chiến lược chọn ví dụ minh họa, có được tái lập hay không. Ở cả hai thí nghiệm, bài báo đo bằng F1-score và cho thấy GRACE đầy đủ cao hơn mọi biến thể của nó. Các hiệu số $\Delta$F1 được tính từ Bảng 4 và Bảng 5 của bài báo và nêu ở cột ``Bài báo gốc'' của Bảng~\ref{tab:rq1}.
 
@@ -361,7 +361,7 @@ Do đó có bằng chứng loại trừ lợi ích của GRACE so với prompt c
 \singlespacing
 \setlength{\tabcolsep}{2.5pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.1cm}lc>{\centering\arraybackslash}p{3.05cm}>{\centering\arraybackslash}p{3.05cm}>{\centering\arraybackslash}p{3.05cm}@{}}
-\caption{Kết quả của bài báo gốc \cite{Lu2024GRACE} và kết quả tái lập trên split test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas, KQConstantNocpg}.}\label{tab:rq1}\\
+\caption[Kết quả của bài báo gốc và kết quả tái lập trên split test, kèm CI 95\% bằng bootstrap.]{Kết quả của bài báo gốc \cite{Lu2024GRACE} và kết quả tái lập trên split test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas, KQConstantNocpg}.}\label{tab:rq1}\\
 \toprule
  & & \multicolumn{1}{c}{\begin{tabular}{@{}c@{}}Bài báo\\gốc\end{tabular}} & \multicolumn{3}{c}{Tái lập} \\
 \cmidrule(lr){3-3}\cmidrule(lr){4-6}
@@ -402,7 +402,7 @@ Do đó có bằng chứng lợi ích của GRACE tái lập so với bộ phân
 \singlespacing
 \setlength{\tabcolsep}{2pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}p{1.25cm}>{\centering\arraybackslash}p{2.65cm}>{\centering\arraybackslash}p{2.65cm}>{\centering\arraybackslash}p{2.65cm}>{\centering\arraybackslash}p{2.65cm}@{}}
-\caption{Hiệu số giữa B2 và các bộ phân loại hằng trên split test, kèm CI 95\% bằng bootstrap \cite{KQConstantNocpg,KQConstantNocpgCode}.}\label{tab:rq1_hang}\\
+\caption[Hiệu số giữa B2 và các bộ phân loại hằng trên split test, kèm CI 95\% bằng bootstrap.]{Hiệu số giữa B2 và các bộ phân loại hằng trên split test, kèm CI 95\% bằng bootstrap \cite{KQConstantNocpg,KQConstantNocpgCode}.}\label{tab:rq1_hang}\\
 \toprule
 So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] & $\Delta$F1\newline[CI 95\%] \\
 \midrule
@@ -443,7 +443,7 @@ Do đó mã nguồn của ví dụ không giúp xếp hạng tốt hơn, còn nh
 \singlespacing
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
-\caption{Hiệu số giữa các arm của nhóm B2 trên split test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas}.}\label{tab:rq2}\\
+\caption[Hiệu số giữa các arm của nhóm B2 trên split test, kèm CI 95\% bằng bootstrap.]{Hiệu số giữa các arm của nhóm B2 trên split test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas}.}\label{tab:rq2}\\
 \toprule
 So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
@@ -482,7 +482,7 @@ Do đó đồ thị không cải thiện khả năng xếp hạng của LLM trê
 \singlespacing
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
-\caption{Hiệu số giữa các arm của nhóm B1 trên split test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas}.}\label{tab:rq3}\\
+\caption[Hiệu số giữa các arm của nhóm B1 trên split test, kèm CI 95\% bằng bootstrap.]{Hiệu số giữa các arm của nhóm B1 trên split test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas}.}\label{tab:rq3}\\
 \toprule
 So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
@@ -498,7 +498,7 @@ So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newlin
 B1 $-$ B0 & Devign & $-0{,}0130$\newline[$-0{,}0277$; $+0{,}0023$] & $-0{,}0070$\newline[$-0{,}0197$; $+0{,}0057$] & $-0{,}0134$\newline[$-0{,}0459$; $+0{,}0183$] \\*
 B1 $-$ B0 & ReVeal & $-0{,}0021$\newline[$-0{,}0121$; $+0{,}0059$] & $+0{,}0101$\newline[$-0{,}0092$; $+0{,}0287$] & $-0{,}0351$\newline[$-0{,}0743$; $+0{,}0014$] \\
 B1 $-$ B1-shuf & Devign & $-0{,}0056$\newline[$-0{,}0223$; $+0{,}0114$] & $-0{,}0096$\newline[$-0{,}0233$; $+0{,}0041$] & $-0{,}0060$\newline[$-0{,}0426$; $+0{,}0322$] \\*
-B1 $-$ B1-shuf & ReVeal & $+0{,}0000$\newline[$-0{,}0122$; $+0{,}0141$] & $+0{,}0064$\newline[$-0{,}0161$; $+0{,}0296$] & $+0{,}0145$\newline[$-0{,}0250$; $+0{,}0559$] \\
+B1 $-$ B1-shuf & ReVeal & $0{,}0000$\newline[$-0{,}0122$; $+0{,}0141$] & $+0{,}0064$\newline[$-0{,}0161$; $+0{,}0296$] & $+0{,}0145$\newline[$-0{,}0250$; $+0{,}0559$] \\
 B1-full $-$ B1 & Devign & $-0{,}0044$\newline[$-0{,}0115$; $+0{,}0028$] & $-0{,}0024$\newline[$-0{,}0087$; $+0{,}0039$] & $-0{,}0092$\newline[$-0{,}0329$; $+0{,}0146$] \\*
 B1-full $-$ B1 & ReVeal & $-0{,}0011$\newline[$-0{,}0065$; $+0{,}0041$] & $-0{,}0059$\newline[$-0{,}0146$; $+0{,}0033$] & $+0{,}0326$\newline[$-0{,}0109$; $+0{,}0772$] \\
 \end{longtable}
@@ -518,7 +518,7 @@ Do đó ví dụ làm LLM dự đoán có lỗ hổng nhiều hơn nhưng không
 \singlespacing
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
-\caption{Hiệu số B2 $-$ B1 trên split test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas}.}\label{tab:rq4}\\
+\caption[Hiệu số B2 $-$ B1 trên split test, kèm CI 95\% bằng bootstrap.]{Hiệu số B2 $-$ B1 trên split test, kèm CI 95\% bằng bootstrap \cite{KQArmDeltas}.}\label{tab:rq4}\\
 \toprule
 So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
@@ -552,7 +552,7 @@ Do đó cặp đối lập không làm LLM xếp hạng tốt hơn một ví d�
 \singlespacing
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
-\caption{Hiệu số giữa các arm B3 và B2, B0 và các biến thể của B3 trên split test, kèm CI 95\% bằng bootstrap \cite{KQB3Deltas}.}\label{tab:rq5}\\
+\caption[Hiệu số giữa các arm B3 và B2, B0 và các biến thể của B3 trên split test, kèm CI 95\% bằng bootstrap.]{Hiệu số giữa các arm B3 và B2, B0 và các biến thể của B3 trên split test, kèm CI 95\% bằng bootstrap \cite{KQB3Deltas}.}\label{tab:rq5}\\
 \toprule
 So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
@@ -583,11 +583,36 @@ B3 $-$ B3-flip & ReVeal & $-0{,}0011$\newline[$-0{,}0080$; $+0{,}0071$] & $-0{,}
 \section{Các kết quả chẩn đoán khác}\label{sec:chandoan_khac}
 Ngoài các câu hỏi nghiên cứu, quá trình chẩn đoán còn cho một kết quả phụ, là phép so sánh GRACE với một bộ phân loại có giám sát đơn giản. Kết quả này không trực tiếp trả lời các câu hỏi nghiên cứu, nhưng giúp đặt kết quả của GRACE vào bối cảnh và giải thích vì sao em chọn hướng cải tiến ở Chương 4.
 
-\textbf{Bộ phân loại có giám sát trên vector CodeT5:} SUP-LR (Supervised Logistic Regression, Mục~\ref{sec:sup_vector}) là mô hình hồi quy logistic trên vector CodeT5 của mã, được huấn luyện trên cùng split train đã được làm sạch mà các arm dùng làm kho demo. Đầu ra của mô hình là xác suất hàm có lỗ hổng, cùng dạng với điểm $p$ của các arm, và được đổi thành nhãn bằng ngưỡng cho MCC cao nhất trên split validation.
+\textbf{Bộ phân loại có giám sát trên vector CodeT5:} SUP-LR (Supervised Logistic Regression, Mục~\ref{sec:sup_vector}) là mô hình hồi quy logistic trên vector CodeT5 của mã, được huấn luyện trên cùng split train đã được làm sạch dùng để truy xuất ví dụ cho các arm. Đầu ra của mô hình là xác suất hàm có lỗ hổng, cùng dạng với điểm $p$ của các arm, và được đổi thành nhãn bằng ngưỡng cho MCC cao nhất trên split validation.
 
 Về kết quả khi cho SUP-LR và GRACE kiểm thử trên split test, tính MCC trên ngưỡng riêng của mỗi mô hình, SUP-LR cao hơn B2 với $\Delta$MCC $+0{,}1425$ [$+0{,}0787$; $+0{,}2102$] trên Devign và $+0{,}1752$ [$+0{,}1077$; $+0{,}2414$] trên ReVeal, $\Delta$AUROC lần lượt là $+0{,}1258$ [$+0{,}0867$; $+0{,}1672$] và $+0{,}1771$ [$+0{,}1220$; $+0{,}2317$] \cite{KQSupLrB2}. AUROC của SUP-LR là 0,6563 trên Devign và 0,7433 trên ReVeal, trong khi AUROC cao nhất của mọi arm Qwen chỉ là 0,6073 (B3-flip trên ReVeal). Như vậy, trong thiết lập này, một bộ phân loại rẻ trên đặc trưng của mã vượt rõ cách dùng Qwen của GRACE.
 
-Tuy nhiên, lợi thế của SUP-LR phụ thuộc mạnh vào việc hàm cần dự đoán có giống dữ liệu của split train hay không, đúng với hạn chế của các bộ phân loại có giám sát đã nêu ở Mục~\ref{sec:sup_vector}. Bộ Devign được chia ngẫu nhiên theo hàm chứ không theo commit, nên 1.777 trong 2.732 hàm test (65,0\%) thuộc một commit cũng có hàm nằm trong split train. Các hàm cùng commit thường giống nhau về từ vựng, tên biến, API và hay có cùng nhãn. Trên nhóm hàm này, SUP-LR hơn B2 với $\Delta$AUROC $+0{,}1713$ [$+0{,}1185$; $+0{,}2255$]. Trên 955 hàm còn lại, thuộc các commit chưa xuất hiện trong split train, $\Delta$AUROC chỉ còn $+0{,}0427$ [$-0{,}0037$; $+0{,}0899$] và $\Delta$MCC $+0{,}0080$ [$-0{,}0748$; $+0{,}0899$], cả hai khoảng đều chứa 0 \cite{KQSupLrB2Commit}. AUROC của SUP-LR giảm từ 0,6841 trên nhóm commit đã thấy xuống 0,5880 trên nhóm commit chưa thấy, trong khi AUROC của B2 không giảm mà còn tăng nhẹ (0,513 và 0,545). Dữ liệu ReVeal không có thông tin commit nên em chưa kiểm tra được hiện tượng này trên ReVeal. Như vậy, phần lớn lợi thế của SUP-LR trên Devign đến từ sự gần gũi giữa split test và split train, còn trên những hàm khác với split train, SUP-LR không còn hơn GRACE rõ rệt.
+Tuy nhiên, lợi thế của SUP-LR phụ thuộc mạnh vào việc hàm cần dự đoán có giống dữ liệu của split train hay không, đúng với hạn chế của các bộ phân loại có giám sát đã nêu ở Mục~\ref{sec:sup_vector}. Bộ Devign được chia ngẫu nhiên theo hàm chứ không theo commit, nên 1.777 trong 2.732 hàm test (65,0\%) thuộc một commit cũng có hàm nằm trong split train. Các hàm cùng commit thường giống nhau về từ vựng, tên biến, API và hay có cùng nhãn. Trên nhóm hàm này, SUP-LR hơn B2 với $\Delta$AUROC $+0{,}1713$ [$+0{,}1185$; $+0{,}2255$]. Trên 955 hàm còn lại, thuộc các commit chưa xuất hiện trong split train, $\Delta$AUROC chỉ còn $+0{,}0427$ [$-0{,}0037$; $+0{,}0899$] và $\Delta$MCC $+0{,}0080$ [$-0{,}0748$; $+0{,}0899$], cả hai khoảng đều chứa 0 \cite{KQSupLrB2Commit}. AUROC của SUP-LR giảm từ 0,6841 trên nhóm commit đã thấy xuống 0,5880 trên nhóm commit chưa thấy, trong khi AUROC của B2 không giảm mà còn tăng nhẹ (0,5128 và 0,5453). Dữ liệu ReVeal không có thông tin commit nên em chưa kiểm tra được hiện tượng này trên ReVeal. Bảng~\ref{tab:suplr_commit} tổng hợp kết quả đối chứng giữa SUP-LR và B2 theo hai nhóm hàm này.
+
+{\footnotesize
+\singlespacing
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.9cm}>{\centering\arraybackslash}p{1.85cm}>{\centering\arraybackslash}p{1.85cm}>{\centering\arraybackslash}p{2.75cm}>{\centering\arraybackslash}p{2.75cm}@{}}
+\caption[So sánh SUP-LR và B2 trên split test Devign theo mức độ xuất hiện commit trong split train, kèm CI 95\% bằng bootstrap.]{So sánh SUP-LR và B2 trên split test Devign theo mức độ xuất hiện commit trong split train, kèm CI 95\% bằng bootstrap \cite{KQSupLrB2,KQSupLrB2Commit}.}\label{tab:suplr_commit}\\
+\toprule
+Nhóm hàm test & Số hàm & SUP-LR\newline AUROC / MCC & B2\newline AUROC / MCC & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
+\midrule
+\endfirsthead
+\toprule
+Nhóm hàm test & Số hàm & SUP-LR\newline AUROC / MCC & B2\newline AUROC / MCC & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+Toàn bộ split test & 2.732\newline(100\%) & 0,6563\newline{}0,2022 & 0,5305\newline{}0,0597 & $+0{,}1258$\newline[$+0{,}0867$; $+0{,}1672$] & $+0{,}1425$\newline[$+0{,}0787$; $+0{,}2102$] \\*
+Commit đã có ở train & 1.777\newline(65,0\%) & 0,6841\newline{}0,2435 & 0,5128\newline{}0,0416 & $+0{,}1713$\newline[$+0{,}1185$; $+0{,}2255$] & $+0{,}2019$\newline[$+0{,}1193$; $+0{,}2881$] \\*
+Commit chưa có ở train & 955\newline(35,0\%) & 0,5880\newline{}0,0742 & 0,5453\newline{}0,0662 & $+0{,}0427$\newline[$-0{,}0037$; $+0{,}0899$] & $+0{,}0080$\newline[$-0{,}0748$; $+0{,}0899$] \\
+\end{longtable}
+}
+
+Như vậy, phần lớn lợi thế của SUP-LR trên Devign đến từ sự gần gũi giữa split test và split train, còn trên những hàm khác với split train, SUP-LR không còn hơn GRACE rõ rệt.
 
 Hai kết quả trên là lý do LAVE giữ đặc trưng của mã làm nền, nhưng không dùng riêng các bộ phân loại trên mã mà thêm tín hiệu từ GRACE để bổ sung. GRACE phụ thuộc ít vào split train hơn, vì mỗi prompt chỉ nhận một hoặc hai ví dụ lấy từ split train.
 

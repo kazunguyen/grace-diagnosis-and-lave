@@ -52,7 +52,7 @@ Khóa luận nghiên cứu bài toán phát hiện lỗ hổng bảo mật ở c
 | [GRACE/](GRACE/README.md) | Tái lập GRACE: mã dùng chung (`shared/`), notebook và README của từng arm (`B0/`, `B1s/`, `B2s/`, `B3s/`), lần dựng lại nhóm B3 (`B3v2/`), benchmark và bootstrap giữa các arm (`benchmarking/`), raw records đã chạy (`history/`) và registry ngưỡng (`thresholds.json`). |
 | [LAVE/](LAVE/README.md) | Mô hình đề xuất LAVE (P_post): huấn luyện các view SUP, tính đặc trưng mã tĩnh, gộp điểm LLM, dựng ma trận 149 cột, huấn luyện, chấm điểm test và các biến thể RQ2/RQ3. |
 | [PQVE/](PQVE/README.md) | Mô hình đối chứng PQVE (P_pre) chỉ dùng 34 đặc trưng SRC-34. |
-| [evaluating/](evaluating/README.md) | So sánh theo cặp trên split test (ΔAP, ΔAUROC, ΔMCC kèm CI 95% bootstrap), xuất `benchmark.json` và số liệu mô tả của khóa luận (`report_facts.py`). |
+| [evaluating/](evaluating/README.md) | So sánh theo cặp trên split test (ΔAP, ΔAUROC, ΔMCC kèm CI 95% bootstrap), xuất `benchmark.json`, số liệu mô tả (`report_facts.py`), ma trận nhầm lẫn và ca sửa lỗi (`confusion_and_flip_analysis.py`) và biểu đồ đánh giá (`plot_figures.py` → `figures/`). |
 | [Complementarity/](Complementarity/README.md) | Mốc có giám sát (SUP-LR, SUP-MLP, SUP-METRIC), PQVE-B2, bảng sửa–hỏng, routing theo ngân sách gọi LLM và chi phí. |
 | [LAVE_Ablations/](LAVE_Ablations/README.md) | Đối chứng LAVE bỏ 102 tích tương tác (mô hình 47 cột). |
 | [LAVE_vs_SUP/](LAVE_vs_SUP/README.md) | Phân tích phụ: LAVE so với SUP-LR, SUP-MLP và các chẩn đoán vì sao SUP-LR vượt B2. |
@@ -497,9 +497,9 @@ Tính AP/AUROC/MCC và Δ kèm CI 95% cho từng cặp mô hình. Chạy sau khi
 
 - **Output:** `evaluating/results/pen1/` (JSON từng phép so sánh, `summary.md`) và `evaluating/results/pen1/benchmark.json`.
 
-### Số liệu mô tả trong khóa luận
+### Số liệu mô tả trong khóa luận (Bảng 3.1, Bảng 3.3, Hình 4.1, Bảng 4.5)
 
-Các con số mô tả không do script đánh giá nào khác sinh ra (kích thước và tỷ lệ dương của từng split trước và sau làm sạch, số cặp của pool B3, tỷ lệ dự đoán dương ở ngưỡng 0,5 của B1, B2, B3, AUROC của các mô hình SUP trên validation, ví dụ `devign:test:21385` ở Hình 4.1, hệ số $C$ và ngưỡng đã khóa của LAVE, PQVE) được tính lại từ file trong repo bằng [evaluating/report_facts.py](evaluating/report_facts.py). Chạy sau Phần II, III và sau khi có [GRACE/B3v2/evidence](GRACE/B3v2/evidence):
+Các con số mô tả dùng trực tiếp trong báo cáo — gồm kích thước và tỷ lệ có lỗ hổng trước và sau khi làm sạch ở **Bảng 3.1** (*Số hàm của hai bộ dữ liệu theo từng tập, trước và sau khi làm sạch*), số liệu dựng và duyệt pool đối lập B3 ở **Bảng 3.3** (*Kết quả dựng và duyệt bộ cặp ví dụ đối lập*), tỷ lệ dự đoán dương ở ngưỡng 0,5 của B1, B2, B3, AUROC của các mô hình SUP trên validation, ví dụ `devign:test:21385` ở **Hình 4.1** (*Pipeline của LAVE trên hàm `mov_update_dts_shift`*), hệ số $C$ và ngưỡng đã khóa của LAVE, PQVE, cùng phân vai các split ở **Bảng 4.5** — được xuất đầy đủ thành JSON từ dữ liệu gốc và các bản ghi đã chạy bằng [evaluating/report_facts.py](evaluating/report_facts.py). Chạy từ thư mục gốc repo sau Phần II, III và sau khi có [GRACE/B3v2/evidence](GRACE/B3v2/evidence):
 
 ```bash
 python evaluating/report_facts.py
@@ -507,6 +507,33 @@ python evaluating/report_facts.py
 
 - **Input:** `inputs.parquet`, freeze trong `GRACE/output/research_freeze_20261101/`, `GRACE/B3v2/evidence/`, output của LAVE và PQVE.
 - **Output:** [evaluating/results/pen1/report_facts.json](evaluating/results/pen1/report_facts.json). Đã có sẵn trong repo.
+
+### Thống kê ma trận nhầm lẫn và ca sửa lỗi (Bảng 5.3)
+
+Các giá trị `TP`, `FP`, `TN`, `FN`, `Precision`, `Recall`, `F1` tại ngưỡng $\tau$ đã khóa của `B0`, `B2`, `PQVE`, `LAVE` và số ca LAVE sửa đúng hoặc làm sai thêm so với PQVE trong **Bảng 5.3** của báo cáo PDF (*Ma trận nhầm lẫn tại ngưỡng $\tau$ đã khóa và số ca thay đổi đúng của LAVE so với PQVE trên split test*) được tính và khóa SHA-256 bằng [evaluating/confusion_and_flip_analysis.py](evaluating/confusion_and_flip_analysis.py). Chạy từ thư mục gốc repo sau Phần II và III:
+
+```bash
+python evaluating/confusion_and_flip_analysis.py
+```
+
+- **Input:** `GRACE/output/frozen_inputs/inputs.parquet`, `LAVE/output/test/`, `PQVE/output/test/`, `PQVE/output/model/pqve_weights.npz`, `GRACE/benchmarking/thresholds.json` và `evaluating/results/pen1/benchmark.json` (để kiểm tra khớp SHA-256).
+- **Output:** [evaluating/results/pen1/confusion_and_flip_summary.json](evaluating/results/pen1/confusion_and_flip_summary.json). Đã có sẵn trong repo.
+
+### Xuất biểu đồ định lượng Chương 5 (Hình 5.1 và Hình 5.2)
+
+Hai biểu đồ định lượng ở Chương 5 được sinh trực tiếp từ các tệp JSON kết quả bằng [evaluating/plot_figures.py](evaluating/plot_figures.py) (không ghi cứng số liệu trong tệp hình). Chạy từ thư mục gốc repo sau Phần IV và Phần VI:
+
+```bash
+python evaluating/plot_figures.py
+python evaluating/plot_figures.py --out-dir REPORT-LATEX/images --formats pdf
+```
+
+- **Input:** [evaluating/results/pen1/benchmark.json](evaluating/results/pen1/benchmark.json), [evaluating/results/pen1/ablation_rq2_rq4/summary.json](evaluating/results/pen1/ablation_rq2_rq4/summary.json) và [LAVE_Ablations/results/pen1/benchmark.json](LAVE_Ablations/results/pen1/benchmark.json).
+- **Output và ánh xạ trong báo cáo PDF:**
+  - `ch5_model_comparison.{pdf,png}` → trong `REPORT-LATEX/images/ch5_model_comparison.pdf` là **Hình 5.1** (*So sánh AP, AUROC và MCC tại ngưỡng khóa của các mô hình trên split test Devign và ReVeal*).
+  - `ch5_ablation_ci.{pdf,png}` → trong `REPORT-LATEX/images/ch5_ablation_ci.pdf` là **Hình 5.2** (*Khoảng tin cậy 95% bootstrap cho ΔAUROC và ΔMCC khi thêm hoặc cắt bỏ từng nhóm thành phần của LAVE, đối chiếu với biên δ = 0,02 (AUROC) và δ = 0,03 (MCC)*).
+
+*(Ghi chú: Biểu đồ tuần tự quy trình suy luận một hàm kiểm thử mới của LAVE là tệp tĩnh vector dựng từ HTML trong [REPORT-LATEX/diagrams/lave_runtime_sequence.html](REPORT-LATEX/diagrams/lave_runtime_sequence.html), xuất ra `REPORT-LATEX/images/lave_runtime_sequence.pdf` và hiển thị trong báo cáo PDF thành **Hình 4.2** — Biểu đồ tuần tự luồng hoạt động của LAVE khi dự đoán một hàm kiểm thử mới).*
 
 ## V. Kết quả
 
@@ -614,7 +641,7 @@ SUP-LR: hồi quy logistic trên embedding CodeT5 đóng băng (cột đầu tro
 | LAVE − SUP-LR | devign | +0,0666 [+0,0429; +0,0905] | +0,0790 [+0,0594; +0,0990] | +0,1403 [+0,0983; +0,1811] |
 | LAVE − SUP-LR | reveal | +0,1986 [+0,1361; +0,2560] | +0,0674 [+0,0411; +0,0938] | +0,1672 [+0,1064; +0,2259] |
 
-SUP-LR − B2 trên Devign, tách theo commit ([evaluating/model_comparison/sup_lr_vs_b2_by_commit.py](evaluating/model_comparison/sup_lr_vs_b2_by_commit.py), kết quả ở [evaluating/results/pen1/model_comparison/sup_lr_vs_b2_by_commit.json](evaluating/results/pen1/model_comparison/sup_lr_vs_b2_by_commit.json)). Split chính thức của Devign chia ngẫu nhiên theo hàm, nên 1.777/2.732 hàm test (65,0%) có commit cũng nằm trong train. ReVeal không có `commit_id` trong manifest freeze nên không kiểm tra được.
+SUP-LR − B2 trên Devign, tách theo commit ([evaluating/model_comparison/sup_lr_vs_b2_by_commit.py](evaluating/model_comparison/sup_lr_vs_b2_by_commit.py), kết quả ở [evaluating/results/pen1/model_comparison/sup_lr_vs_b2_by_commit.json](evaluating/results/pen1/model_comparison/sup_lr_vs_b2_by_commit.json), tương ứng với **Bảng 3.13** trong báo cáo PDF: *So sánh SUP-LR và B2 trên split test Devign theo mức độ xuất hiện commit trong tập train*). Chạy riêng bằng `python evaluating/model_comparison/sup_lr_vs_b2_by_commit.py`. Split chính thức của Devign chia ngẫu nhiên theo hàm, nên 1.777/2.732 hàm test (65,0%) có commit cũng nằm trong train và 955 hàm (35,0%) thuộc commit chưa có ở train. ReVeal không có `commit_id` trong manifest freeze nên không kiểm tra được.
 
 | Nhóm hàm test | n (commit) | AUROC SUP-LR / B2 | ΔAP [CI 95%] | ΔAUROC [CI 95%] | ΔMCC [CI 95%] |
 |---|---|---|---|---|---|

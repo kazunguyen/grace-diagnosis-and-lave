@@ -19,8 +19,9 @@ cùng tên trong `../images/`. Muốn sửa sơ đồ: sửa HTML ở đây, xu�
 | `grace_b3_pool.html` | `images/grace_b3_pool.pdf` | 5.1, pool cặp demo của B3 |
 | `grace_b3_demo.html` | `images/grace_b3_demo.pdf` | 5.1, khối demo của B3 |
 | `eval_lock.html` | `images/eval_lock.pdf` | 4.3.2, chọn C và ngưỡng rồi khóa |
-| `lave_pipeline.html` | `images/lave_pipeline.pdf` | 4.2, pipeline LAVE trên một hàm ví dụ |
-| `lave_src34.html` | `images/lave_src34.pdf` | 4.3.1, quy trình tạo SRC-34 |
+| `lave_pipeline.html` | `images/lave_pipeline.pdf` | 4.3, pipeline LAVE trên một hàm ví dụ |
+| `lave_runtime_sequence.html` | `images/lave_runtime_sequence.pdf` | 4.3, biểu đồ tuần tự luồng dự đoán một hàm mới |
+| `lave_src34.html` | `images/lave_src34.pdf` | 4.4.1, quy trình tạo SRC-34 |
 
 ## Xuất lại PDF
 

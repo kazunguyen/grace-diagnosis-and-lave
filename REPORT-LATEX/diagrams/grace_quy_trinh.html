@@ -32,7 +32,7 @@
     <div class="diagram-container">
       <svg viewBox="0 0 1040 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="grace-quy-trinh-title grace-quy-trinh-desc">
         <title id="grace-quy-trinh-title">Quy trình kiểm thử của GRACE</title>
-        <desc id="grace-quy-trinh-desc">Dữ liệu thô được chia theo tỷ lệ 8:1:1; tập huấn luyện thành kho ví dụ, tập test được chọn mẫu, rồi GRACE dự đoán nhãn cho từng hàm test và kết quả được đánh giá bằng bốn độ đo và so sánh với sáu baseline.</desc>
+        <desc id="grace-quy-trinh-desc">Dữ liệu thô được chia theo tỷ lệ 8:1:1; split train thành kho ví dụ, split test được chọn mẫu, rồi GRACE dự đoán nhãn cho từng hàm test và kết quả được đánh giá bằng bốn độ đo và so sánh với sáu baseline.</desc>
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555555"/></marker>
           <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f4e8c"/></marker>
@@ -62,11 +62,11 @@
         <!-- Kho ví dụ -->
         <rect x="360" y="52" width="308" height="80" rx="6" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1.2"/>
         <text x="514" y="86" text-anchor="middle" class="name">Kho ví dụ</text>
-        <text x="514" y="112" text-anchor="middle" class="sub">80% huấn luyện · AST · vector CodeT5</text>
+        <text x="514" y="112" text-anchor="middle" class="sub">80% train · AST · vector CodeT5</text>
 
-        <!-- Tập test -->
+        <!-- Split test -->
         <rect x="360" y="268" width="136" height="80" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>
-        <text x="428" y="302" text-anchor="middle" class="name">Tập test</text>
+        <text x="428" y="302" text-anchor="middle" class="name">Split test</text>
         <text x="428" y="328" text-anchor="middle" class="sub">10% số hàm</text>
 
         <!-- Chọn mẫu test -->
@@ -77,7 +77,7 @@
         <!-- GRACE -->
         <rect x="704" y="160" width="136" height="80" rx="6" fill="rgba(31,78,140,0.08)" stroke="#1f4e8c" stroke-width="1.8"/>
         <text x="772" y="194" text-anchor="middle" class="name" style="fill:#1f4e8c">GRACE</text>
-        <text x="772" y="220" text-anchor="middle" class="sub">module A, B, C</text>
+        <text x="772" y="220" text-anchor="middle" class="sub">3 module</text>
 
         <!-- Đánh giá -->
         <rect x="876" y="156" width="148" height="88" rx="6" fill="#ffffff" stroke="#1f4e8c" stroke-width="1.8"/>

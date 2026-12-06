@@ -77,12 +77,12 @@ GRACE gồm ba module: module truy xuất ví dụ tìm trong split train hàm g
 
 \subsubsection{Module truy xuất ví dụ}
 
-Module truy xuất ví dụ có vai trò chọn từ split train một hàm giống hàm cần kiểm tra nhất, rồi đưa hàm đó cùng nhãn của nó vào prompt làm ví dụ minh họa. Theo các tác giả, những phương pháp truy xuất mã trước đó mà bài báo nêu, như LSI, NNGen và CloCom, chỉ so sánh mã theo từ vựng và cú pháp, nên có thể chọn phải một hàm giống hàm cần kiểm tra ở bề mặt nhưng khác về ngữ nghĩa \cite{Lu2024GRACE}. Vì vậy GRACE truy xuất theo hai bước. Bước thứ nhất dùng độ tương đồng ngữ nghĩa để giữ lại $K$ hàm gần nhất trong split train. Bước thứ hai xếp hạng lại $K$ hàm này bằng một điểm kết hợp giữa độ tương đồng từ vựng và độ tương đồng cú pháp.
+Module truy xuất ví dụ có vai trò chọn từ split train một hàm giống hàm cần kiểm tra nhất, rồi đưa hàm đó cùng nhãn của nó vào prompt làm ví dụ minh họa. Theo các tác giả, những phương pháp truy xuất mã trước đó mà bài báo nêu, như LSI, NNGen và CloCom, chỉ so sánh mã theo từ vựng và cú pháp, nên có thể chọn phải một hàm giống hàm cần kiểm tra ở bề mặt nhưng khác về ngữ nghĩa \cite{Lu2024GRACE}. Vì vậy GRACE truy xuất theo hai bước. Bước thứ nhất dùng độ tương đồng ngữ nghĩa để giữ lại $K$ hàm gần nhất trong split train. Bước thứ hai xếp hạng lại $K$ hàm này bằng một điểm kết hợp giữa độ tương đồng từ vựng và độ tương đồng cú pháp (Hình~\ref{fig:grace_truy_xuat}).
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{images/grace_module_truy_xuat.pdf}
-\caption{Module truy xuất ví dụ của GRACE \cite{Lu2024GRACE}.}
+\caption[Module truy xuất ví dụ của GRACE.]{Module truy xuất ví dụ của GRACE \cite{Lu2024GRACE}.}
 \label{fig:grace_truy_xuat}
 \end{figure}
 
@@ -119,7 +119,7 @@ c^{*} = \arg\max_{c \in C_K(t)} \mathrm{mixed}(t,c).
 \end{equation}
 Như vậy, ba độ đo không được cộng chung vào một điểm. Khoảng cách ngữ nghĩa $d(t,c)$ chỉ quyết định hàm nào được vào tập ứng viên, còn độ tương đồng từ vựng $\mathrm{lex}(t,c)$ và độ tương đồng cú pháp $\mathrm{syn}(t,c)$ quyết định ứng viên nào được chọn. Hàm $c^{*}$ cùng nhãn ``Vulnerable'' hoặc ``Non-vulnerable'' của nó được chèn vào prompt của hàm cần kiểm tra \cite{Lu2024GRACE}.
 
-\paragraph{Điểm khác giữa mã nguồn công bố và bài báo} 
+\paragraph{Điểm khác giữa mã nguồn công bố và bài báo:} 
 \begin{itemize}
 \item \textbf{Bước ngữ nghĩa:} Mã nguồn không giảm chiều bằng t-SNE mà biến đổi vector bằng whitening \cite{Su2021Whitening}: các vector được đưa về trung bình 0, các chiều không tương quan và có phương sai bằng 1, đồng thời số chiều được giảm xuống 256. Sau đó vector được chuẩn hóa về độ dài 1, rồi $K$ ứng viên được tìm theo tích vô hướng bằng thư viện FAISS \cite{Johnson2021Faiss}. Vì các vector đã chuẩn hóa, xếp hạng theo tích vô hướng trùng với xếp hạng theo khoảng cách Euclid, nên khác biệt thực sự nằm ở phép biến đổi vector: whitening xuống 256 chiều thay cho t-SNE. Ngoài ra, mô hình \texttt{codet5-base} có kiến trúc T5 nhưng được nạp bằng lớp \texttt{RobertaModel} của thư viện Transformers \cite{Wolf2020Transformers}. Do hai kiến trúc khác nhau, nhiều trọng số đã huấn luyện không được nạp vào mô hình, nên vector thu được không phải vector biểu diễn của CodeT5 như bài báo mô tả.
 \item \textbf{Bước cú pháp:} Với đầu vào vẫn là chuỗi AST, độ tương đồng cú pháp được tính bằng hàm \texttt{seqratio} của thư viện python-Levenshtein \cite{PythonLevenshtein}. Hàm này dùng cùng dạng công thức với $\mathrm{syn}(t,c)$ nhưng tính khoảng cách giữa hai chuỗi theo cách khác. Khoảng cách Levenshtein trong bài báo coi mọi phép thay một token bằng token khác đều có chi phí 1, dù hai token khác nhau ít hay nhiều. Còn \texttt{seqratio} so sánh tiếp các ký tự bên trong hai token: hai token viết gần giống nhau thì chi phí thay nhỏ, hai token hoàn toàn khác nhau thì chi phí thay bằng 2, tức bằng một lần xóa cộng một lần chèn. Vì vậy, với cùng hai chuỗi AST, giá trị mà \texttt{seqratio} trả về khác với $\mathrm{syn}(t,c)$ theo công thức của bài báo.
@@ -129,13 +129,13 @@ Như vậy, ba độ đo không được cộng chung vào một điểm. Khoả
 
 \subsubsection{Module trích xuất CPG}
 
-Module trích xuất CPG có vai trò biểu diễn hàm cần kiểm tra thành đồ thị thuộc tính mã (CPG), để ngoài văn bản mã nguồn, LLM còn nhận được thông tin về cấu trúc cú pháp, luồng điều khiển và phụ thuộc dữ liệu của hàm. Trong module này, công cụ Joern \cite{Joern} được dùng để phân tích mã nguồn C/C++ của hàm và sinh CPG của hàm như đã mô tả ở Mục~\ref{sec:do_thi_chuong_trinh} \cite{Lu2024GRACE}. 
+Module trích xuất CPG có vai trò biểu diễn hàm cần kiểm tra thành đồ thị thuộc tính mã (CPG), để ngoài văn bản mã nguồn, LLM còn nhận được thông tin về cấu trúc cú pháp, luồng điều khiển và phụ thuộc dữ liệu của hàm. Trong module này, công cụ Joern \cite{Joern} được dùng để phân tích mã nguồn C/C++ của hàm và sinh CPG của hàm như đã mô tả ở Mục~\ref{sec:do_thi_chuong_trinh} \cite{Lu2024GRACE} (Hình~\ref{fig:grace_cpg}). 
 % Hình~\ref{fig:grace_cpg} vẽ lại module này theo phần (B) trong Hình 2 của bài báo gốc; tên các nút trong hình lấy từ ví dụ CPG mà bài báo đưa ra.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{images/grace_module_cpg.pdf}
-\caption{Module trích xuất CPG của GRACE \cite{Lu2024GRACE}.}
+\caption[Module trích xuất CPG của GRACE.]{Module trích xuất CPG của GRACE \cite{Lu2024GRACE}.}
 \label{fig:grace_cpg}
 \end{figure}
 
@@ -144,7 +144,7 @@ Module trích xuất CPG có vai trò biểu diễn hàm cần kiểm tra thành
 {\small
 \singlespacing
 \begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.6cm}@{}}
-\caption{Mười hai kiểu cạnh trong CPG của GRACE, theo Bảng 1 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_canh}\\
+\caption[Mười hai kiểu cạnh trong CPG của GRACE, theo Bảng 1 của bài báo gốc.]{Mười hai kiểu cạnh trong CPG của GRACE, theo Bảng 1 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_canh}\\
 \toprule
 Kiểu cạnh & Quan hệ giữa hai nút \\
 \midrule
@@ -175,29 +175,29 @@ Kiểu cạnh & Quan hệ giữa hai nút \\
 \paragraph{Đầu ra của module:} Joern xuất CPG thành hai danh sách văn bản. Danh sách nút có mỗi dòng gồm mã số (ID) của nút, kiểu nút và đoạn mã tương ứng. Danh sách cạnh có mỗi dòng gồm ID của nút đầu, ID của nút cuối và kiểu cạnh \cite{Lu2024GRACE}. GRACE không chuyển hai danh sách này thành vector hay đưa qua mô hình học sâu nào, mà chèn nguyên dạng văn bản vào prompt, sau mã nguồn của hàm cần kiểm tra và câu yêu cầu phát hiện lỗ hổng.
 \paragraph{Điểm khác giữa mã nguồn công bố và bài báo:}
 \begin{itemize}
-\item \textbf{Độ dài thông tin đồ thị:} Trong bài báo, nội dung chỉ bị cắt khi prompt vượt quá 8192 token, còn trong mã nguồn, danh sách nút và danh sách cạnh luôn bị cắt còn 2000 ký tự đầu, bất kể prompt có vượt giới hạn hay không. 
+\item \textbf{Độ dài thông tin đồ thị:} Trong bài báo, nội dung chỉ bị cắt khi prompt vượt quá 8.192 token, còn trong mã nguồn, danh sách nút và danh sách cạnh luôn bị cắt còn 2.000 ký tự đầu, bất kể prompt có vượt giới hạn hay không. 
 % Tổng cộng prompt chỉ còn tối đa khoảng 12.000 ký tự, ước tính vài nghìn token, thấp hơn nhiều so với 8192 token, nên việc cắt theo cửa sổ ngữ cảnh như bài báo mô tả gần như không xảy ra. Với các hàm dài, chỉ một phần đầu của danh sách nút và danh sách cạnh được đưa vào prompt.
 % \item \textbf{Phiên bản Joern.} Cả bài báo lẫn mã nguồn đều không nêu phiên bản Joern được dùng. Tệp README của mã nguồn chỉ cung cấp một bản Joern đã biên dịch, đồng thời chính các tác giả cảnh báo rằng các phiên bản Joern khác nhau có thể sinh đồ thị khác nhau đáng kể, nên nếu dùng phiên bản mới hơn thì kết quả có thể khác với kết quả trong bài báo \cite{Lu2024GraceCode}.
 \end{itemize}
 
 \subsubsection{Module gọi LLM}
 
-Module gọi LLM ghép các thông tin do hai module trước tạo ra thành một prompt, gửi prompt cho LLM và lấy nhãn của hàm cần kiểm tra từ câu trả lời của mô hình. 
+Module gọi LLM ghép các thông tin do hai module trước tạo ra thành một prompt, gửi prompt cho LLM và lấy nhãn của hàm cần kiểm tra từ câu trả lời của mô hình (Hình~\ref{fig:grace_prompt}). 
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{images/grace_module_prompt.pdf}
-\caption{Module gọi LLM của GRACE \cite{Lu2024GRACE}.}
+\caption[Module gọi LLM của GRACE.]{Module gọi LLM của GRACE \cite{Lu2024GRACE}.}
 \label{fig:grace_prompt}
 \end{figure}
 
 \paragraph{Cách ghép prompt:} Prompt của GRACE gồm mã nguồn của hàm cần kiểm tra, danh sách nút và danh sách cạnh của CPG, một ví dụ minh họa kèm nhãn, cùng phần câu lệnh cố định, gọi là prompt cơ bản, yêu cầu LLM trả lời ``Vulnerable'' hoặc ``Non-vulnerable'' \cite{Lu2024GRACE}. Prompt cơ bản gồm câu định danh ($P_i$), giao cho LLM vai trò người phát hiện lỗ hổng, và câu lĩnh vực ($P_d$), cung cấp tri thức về lĩnh vực lỗ hổng.
 
-\paragraph{Cắt bỏ thông tin khi prompt quá dài:} Cửa sổ ngữ cảnh của GPT-4 trong bài báo là 8192 token. Bài báo nói khi nội dung vượt quá 8192 token thì phần còn lại bị cắt bỏ \cite{Lu2024GRACE}, nhưng không nói phần nào bị cắt và không thống kê có bao nhiêu prompt bị cắt. 
+\paragraph{Cắt bỏ thông tin khi prompt quá dài:} Cửa sổ ngữ cảnh của GPT-4 trong bài báo là 8.192 token. Bài báo nói khi nội dung vượt quá 8.192 token thì phần còn lại bị cắt bỏ \cite{Lu2024GRACE}, nhưng không nói phần nào bị cắt và không thống kê có bao nhiêu prompt bị cắt. 
 
 \paragraph{Điểm khác giữa mã nguồn công bố và bài báo:} Em đối chiếu mô tả trên với hai script gọi LLM trong mã nguồn công bố là \texttt{llmpre.py} và \texttt{basep.py} \cite{Lu2024GraceCode} và thấy các điểm khác sau:
 \begin{itemize}
-\item \textbf{Cách cắt thông tin:} Trong \texttt{llmpre.py}, việc cắt không dựa vào tổng độ dài prompt và không đếm token. Mỗi thành phần được cắt riêng theo số ký tự: mã nguồn của hàm và ví dụ minh họa giữ 4000 ký tự đầu, danh sách nút và danh sách cạnh giữ 2000 ký tự đầu mỗi danh sách. Phần ký tự vượt quá bị bỏ, kể cả khi đang ở giữa một dòng, và việc cắt xảy ra dù prompt còn ngắn hơn 8192 token nhiều. Tổng độ dài tối đa của bốn phần là 12.000 ký tự. Khi tính toán lại bằng tokenizer \texttt{cl100k\_base} của GPT-4, prompt dài nhất vẫn ngắn hơn 8192 token, nên giới hạn mà bài báo mô tả gần như không bao giờ bị chạm tới. Hệ quả là với hàm dài, LLM chỉ nhận phần đầu của đồ thị, của ví dụ và của chính hàm cần kiểm tra, dù cửa sổ ngữ cảnh vẫn còn chỗ.
+\item \textbf{Cách cắt thông tin:} Trong \texttt{llmpre.py}, việc cắt không dựa vào tổng độ dài prompt và không đếm token. Mỗi thành phần được cắt riêng theo số ký tự: mã nguồn của hàm và ví dụ minh họa giữ 4.000 ký tự đầu, danh sách nút và danh sách cạnh giữ 2.000 ký tự đầu mỗi danh sách. Phần ký tự vượt quá bị bỏ, kể cả khi đang ở giữa một dòng, và việc cắt xảy ra dù prompt còn ngắn hơn 8.192 token nhiều. Tổng độ dài tối đa của bốn phần là 12.000 ký tự. Khi tính toán lại bằng tokenizer \texttt{cl100k\_base} của GPT-4, prompt dài nhất vẫn ngắn hơn 8.192 token, nên giới hạn mà bài báo mô tả gần như không bao giờ bị chạm tới. Hệ quả là với hàm dài, LLM chỉ nhận phần đầu của đồ thị, của ví dụ và của chính hàm cần kiểm tra, dù cửa sổ ngữ cảnh vẫn còn chỗ.
 \item \textbf{Nhãn của ví dụ minh họa:} Bài báo ghi nhãn của ví dụ vào prompt. Trong script, câu dẫn ví dụ không có chỗ ghi nhãn, nên nhãn chỉ có mặt nếu nó đã nằm sẵn trong trường ví dụ của tệp dữ liệu.
 \item \textbf{Đọc nhãn của LLM:} Prompt yêu cầu LLM trả lời ``Vulnerable'' hoặc ``Non-vulnerable'', nhưng script chỉ coi câu trả lời là hợp lệ khi nó đúng bằng chuỗi ``0'' hoặc ``1'', còn mọi câu trả lời khác bị gán giá trị 2. Giá trị 2 không được đếm vào số dự đoán đúng hay sai của lớp nào, nhưng vẫn nằm trong mẫu số của accuracy. Script không có bước đổi ``Vulnerable'' hay ``Non-vulnerable'' thành 1 hoặc 0.
 % \item \textbf{Số mẫu được chạy.} Bài báo nói thí nghiệm RQ1 dùng toàn bộ split test. Script chỉ duyệt 2000 mẫu đầu tiên của tệp test (\texttt{data[0:2000]}), nên với Big-Vul, bộ dữ liệu có split test khoảng 18 nghìn hàm theo tỷ lệ chia 8:1:1, kết quả của script chỉ phản ánh một phần split test.
@@ -210,7 +210,7 @@ GRACE không huấn luyện hay tinh chỉnh LLM, nên quy trình của nó ch�
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{images/grace_quy_trinh.pdf}
-\caption{Quy trình kiểm thử của GRACE từ dữ liệu thô đến kết quả so sánh, tổng hợp từ mục 4 của bài báo gốc \cite{Lu2024GRACE}.}
+\caption[Quy trình kiểm thử của GRACE từ dữ liệu thô đến kết quả so sánh, tổng hợp từ mục 4 của bài báo gốc.]{Quy trình kiểm thử của GRACE từ dữ liệu thô đến kết quả so sánh, tổng hợp từ mục 4 của bài báo gốc \cite{Lu2024GRACE}.}
 \label{fig:grace_quytrinh}
 \end{figure}
 
@@ -241,7 +241,7 @@ Bài báo có bốn nhóm thí nghiệm: so sánh GRACE với các baseline, b�
 \singlespacing
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}lcccccccccccc@{}}
-\caption{So sánh GRACE với sáu baseline trên ba bộ dữ liệu, theo Bảng 3 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_kq_baseline}\\
+\caption[So sánh GRACE với sáu baseline trên ba bộ dữ liệu, theo Bảng 3 của bài báo gốc.]{So sánh GRACE với sáu baseline trên ba bộ dữ liệu, theo Bảng 3 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_kq_baseline}\\
 \toprule
  & \multicolumn{4}{c}{Devign} & \multicolumn{4}{c}{ReVeal} & \multicolumn{4}{c}{Big-Vul} \\
 \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
@@ -279,7 +279,7 @@ Bài báo cũng dẫn một ví dụ lấy từ trang CWE chính thức, lỗi l
 \singlespacing
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}lcccccccccccc@{}}
-\caption{Kết quả khi bỏ thông tin đồ thị, theo Bảng 4 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_kq_dothi}\\
+\caption[Kết quả khi bỏ thông tin đồ thị, theo Bảng 4 của bài báo gốc.]{Kết quả khi bỏ thông tin đồ thị, theo Bảng 4 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_kq_dothi}\\
 \toprule
  & \multicolumn{4}{c}{Devign} & \multicolumn{4}{c}{ReVeal} & \multicolumn{4}{c}{Big-Vul} \\
 \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
@@ -308,7 +308,7 @@ Theo các tác giả, khi không có đồ thị, F1-score giảm 11,47\%, 19,79
 {\footnotesize
 \singlespacing
 \begin{longtable}{@{}llcccc@{}}
-\caption{Kết quả với các chiến lược chọn ví dụ minh họa khác nhau, theo Bảng 5 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_kq_vidu}\\
+\caption[Kết quả với các chiến lược chọn ví dụ minh họa khác nhau, theo Bảng 5 của bài báo gốc.]{Kết quả với các chiến lược chọn ví dụ minh họa khác nhau, theo Bảng 5 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_kq_vidu}\\
 \toprule
 Bộ dữ liệu & Cấu hình & Acc. & Prec. & Rec. & F1 \\
 \midrule
@@ -341,7 +341,7 @@ Theo các tác giả, khi không có ví dụ thì hiệu năng của LLM bị h
 {\footnotesize
 \singlespacing
 \begin{longtable}{@{}llcccc@{}}
-\caption{Kết quả với các phiên bản prompt cơ bản khác nhau, theo Bảng 6 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_kq_prompt}\\
+\caption[Kết quả với các phiên bản prompt cơ bản khác nhau, theo Bảng 6 của bài báo gốc.]{Kết quả với các phiên bản prompt cơ bản khác nhau, theo Bảng 6 của bài báo gốc \cite{Lu2024GRACE}.}\label{tab:grace_kq_prompt}\\
 \toprule
 Bộ dữ liệu & Cấu hình & Acc. & Prec. & Rec. & F1 \\
 \midrule
@@ -428,7 +428,7 @@ Với một mẫu, mô hình đi qua các bước ở Hình~\ref{fig:logistic_pi
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{images/logistic_pipeline.pdf}
-\caption{Các bước tính nhãn của hồi quy logistic, kèm một ví dụ số.}
+\caption{Các bước dự đoán của hồi quy logistic.}
 \label{fig:logistic_pipeline}
 \end{figure}
 

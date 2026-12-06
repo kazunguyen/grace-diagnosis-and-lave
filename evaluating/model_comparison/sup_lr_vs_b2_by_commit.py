@@ -65,6 +65,7 @@ def main() -> int:
             raise ValueError(f"{ds}: test truth/prediction ID mismatch")
         seen = np.array([test_commit[i] in train_commits for i in z.id])
         res = {"checkable": True, "n": int(len(z)), "seen_n": int(seen.sum()), "seen_share": float(seen.mean()),
+               "unseen_n": int((~seen).sum()), "unseen_share": float((~seen).mean()),
                "tau": {"A": taus[SPEC.a][ds], "B": taus[SPEC.b][ds]}, "subsets": {}}
         for name, m in (("seen", seen), ("unseen", ~seen)):
             s = z[m]

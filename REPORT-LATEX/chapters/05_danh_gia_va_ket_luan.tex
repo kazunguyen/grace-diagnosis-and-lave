@@ -48,7 +48,7 @@ Bảng~\ref{tab:kq_chinh} so sánh LAVE với bốn mô hình khác trên split 
 \singlespacing
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}lcccccccc@{}}
-\caption{Chỉ số của các mô hình trên split test. MCC tính tại ngưỡng $\tau$ đã khóa của từng mô hình \cite{KQModelComparison}.}\label{tab:kq_chinh}\\
+\caption[Chỉ số của các mô hình trên split test. MCC tính tại ngưỡng $\tau$ đã khóa của từng mô hình.]{Chỉ số của các mô hình trên split test. MCC tính tại ngưỡng $\tau$ đã khóa của từng mô hình \cite{KQModelComparison}.}\label{tab:kq_chinh}\\
 \toprule
  & \multicolumn{4}{c}{Devign} & \multicolumn{4}{c}{ReVeal} \\
 \cmidrule(lr){2-5}\cmidrule(l){6-9}
@@ -73,13 +73,20 @@ B0 & 0,98 & 0,5153 & 0,5405 & 0,0922 & 0,30 & 0,1260 & 0,5740 & 0,0874 \\
 \end{longtable}
 }
 
-LAVE có AP, AUROC và MCC cao nhất trên cả hai bộ dữ liệu. Để biết các khoảng cách này có đáng kể hay không, em so sánh LAVE với từng mô hình còn lại bằng bootstrap ghép cặp theo nhóm như ở Mục~\ref{sec:ketqua_rq}, với kết quả ở Bảng~\ref{tab:kq_delta}. Trên cả hai bộ dữ liệu, CI của $\Delta$AUROC và $\Delta$MCC giữa LAVE và mỗi mô hình còn lại đều nằm hoàn toàn trên 0 và $\Delta$ vượt biên $\delta$ của Bảng~\ref{tab:tieuchi}. $\Delta$AP cũng dương với CI nằm trên 0, trừ cặp LAVE $-$ PQVE trên Devign. Vậy, trong phạm vi và điều kiện thí nghiệm của nghiên cứu này, LAVE tốt hơn cả PQVE, SUP-LR, B2 và B0 trong việc phát hiện hàm có lỗ hổng trên cả Devign và ReVeal.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/ch5_model_comparison.pdf}
+\caption[So sánh AP, AUROC và MCC tại ngưỡng khóa của các mô hình trên split test Devign và ReVeal.]{So sánh AP, AUROC và MCC tại ngưỡng khóa của các mô hình trên split test Devign và ReVeal \cite{KQModelComparison}.}
+\label{fig:ch5_model_comparison}
+\end{figure}
+
+LAVE có AP, AUROC và MCC cao nhất trên cả hai bộ dữ liệu (Bảng~\ref{tab:kq_chinh} và Hình~\ref{fig:ch5_model_comparison}). Để biết các khoảng cách này có đáng kể hay không, em so sánh LAVE với từng mô hình còn lại bằng bootstrap ghép cặp theo nhóm như ở Mục~\ref{sec:ketqua_rq}, với kết quả ở Bảng~\ref{tab:kq_delta}. Trên cả hai bộ dữ liệu, CI của $\Delta$AUROC và $\Delta$MCC giữa LAVE và mỗi mô hình còn lại đều nằm hoàn toàn trên 0 và $\Delta$ vượt biên $\delta$ của Bảng~\ref{tab:tieuchi}. $\Delta$AP cũng dương với CI nằm trên 0, trừ cặp LAVE $-$ PQVE trên Devign. Vậy, trong phạm vi và điều kiện thí nghiệm của nghiên cứu này, LAVE tốt hơn cả PQVE, SUP-LR, B2 và B0 trong việc phát hiện hàm có lỗ hổng trên cả Devign và ReVeal.
 
 {\footnotesize
 \singlespacing
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
-\caption{Hiệu số giữa LAVE và các mô hình còn lại trên split test, kèm CI 95\% bằng bootstrap \cite{KQModelComparison}.}\label{tab:kq_delta}\\
+\caption[Hiệu số giữa LAVE và các mô hình còn lại trên split test, kèm CI 95\% bằng bootstrap.]{Hiệu số giữa LAVE và các mô hình còn lại trên split test, kèm CI 95\% bằng bootstrap \cite{KQModelComparison}.}\label{tab:kq_delta}\\
 \toprule
 So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
@@ -103,7 +110,38 @@ LAVE $-$ B0 & ReVeal & $+0{,}3405$\newline[$+0{,}2672$; $+0{,}4089$] & $+0{,}236
 \end{longtable}
 }
 
-Để trả lời RQ6, cần xét riêng cặp LAVE $-$ PQVE ở hai dòng đầu của Bảng~\ref{tab:kq_delta} \cite{KQModelComparison}. Hai mô hình dùng chung 34 đặc trưng SRC-34, chỉ khác nhau ở các tín hiệu từ GRACE, nên hiệu số giữa chúng đo đúng phần mà các tín hiệu này thêm vào. Trên cả hai bộ dữ liệu, CI của $\Delta$AUROC và $\Delta$MCC đều nằm hoàn toàn trên 0 và $\Delta$ vượt biên $\delta$, nên có bằng chứng lợi ích cả về khả năng xếp hạng lẫn phân loại tại ngưỡng đã khóa. Do đó, câu trả lời cho RQ6 là có: các tín hiệu từ GRACE, gồm điểm của các arm và độ nhạy của điểm với nhãn của ví dụ, cung cấp thêm tín hiệu để dự đoán hàm có lỗ hổng, ngoài những gì đặc trưng của mã nguồn đã có. Phần đóng góp riêng của từng nhóm tín hiệu được phân tích ở Mục~\ref{sec:kq_thanhphan}.
+Để trả lời RQ6, cần xét riêng cặp LAVE $-$ PQVE ở hai dòng đầu của Bảng~\ref{tab:kq_delta} \cite{KQModelComparison}. Hai mô hình dùng chung 34 đặc trưng SRC-34, chỉ khác nhau ở các tín hiệu từ GRACE, nên hiệu số giữa chúng đo đúng phần mà các tín hiệu này thêm vào. Trên cả hai bộ dữ liệu, CI của $\Delta$AUROC và $\Delta$MCC đều nằm hoàn toàn trên 0 và $\Delta$ vượt biên $\delta$, nên có bằng chứng lợi ích cả về khả năng xếp hạng lẫn phân loại tại ngưỡng đã khóa. Do đó, câu trả lời cho RQ6 là có: các tín hiệu từ GRACE, gồm điểm của các arm và độ nhạy của điểm với nhãn của ví dụ, cung cấp thêm tín hiệu để dự đoán hàm có lỗ hổng, ngoài những gì đặc trưng của mã nguồn đã có.
+
+Để làm rõ hơn tác động của các tín hiệu từ GRACE ở mức quyết định từng hàm tại ngưỡng đã khóa, Bảng~\ref{tab:kq_nhamlan} trình bày ma trận nhầm lẫn của B0, B2, PQVE và LAVE kèm số ca mà LAVE sửa đúng hoặc làm sai thêm so với PQVE \cite{KQConfusionFlip}. Trên Devign, LAVE sửa đúng 308 ca sai của PQVE (gồm 175 ca bỏ sót chuyển thành phát hiện đúng và 133 ca báo giả chuyển thành âm tính đúng) và làm sai thêm 234 ca, đạt mức tăng ròng 74 ca đúng và nâng F1 từ 0,6056 lên 0,6560. Trên ReVeal, nơi lớp có lỗ hổng chỉ chiếm 10,1\%, LAVE sửa đúng 125 ca của PQVE (chủ yếu xóa 114 cảnh báo giả) và chỉ làm sai thêm 41 ca, đạt mức tăng ròng 84 ca đúng, giảm số cảnh báo giả từ 201 xuống 108 và nâng Precision từ 0,3558 lên 0,4857. Kết quả này phù hợp với ca ví dụ ở Chương~4 và nối tiếp phần phân tích đóng góp từng nhóm tín hiệu ở Mục~\ref{sec:kq_thanhphan}.
+
+{\scriptsize
+\singlespacing
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}llrrrrrrr>{\raggedright\arraybackslash}p{3.45cm}@{}}
+\caption[Ma trận nhầm lẫn tại ngưỡng $\tau$ đã khóa và số ca thay đổi đúng của LAVE so với PQVE trên split test.]{Ma trận nhầm lẫn tại ngưỡng $\tau$ đã khóa và số ca thay đổi đúng của LAVE so với PQVE trên split test \cite{KQConfusionFlip}.}\label{tab:kq_nhamlan}\\
+\toprule
+Bộ dữ liệu & Mô hình ($\tau$) & TP & FP & TN & FN & Prec & Rec & F1 & So với PQVE (Sửa / Sai / Ròng) \\
+\midrule
+\endfirsthead
+\toprule
+Bộ dữ liệu & Mô hình ($\tau$) & TP & FP & TN & FN & Prec & Rec & F1 & So với PQVE (Sửa / Sai / Ròng) \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+Devign & B0 (0,98) & 301 & 245 & 1.232 & 954 & 0,5513 & 0,2398 & 0,3343 & --- \\*
+       & B2 (0,70) & 795 & 849 & 628 & 460 & 0,4836 & 0,6335 & 0,5485 & --- \\*
+       & PQVE (0,46) & 747 & 465 & 1.012 & 508 & 0,6163 & 0,5952 & 0,6056 & Mốc đối chứng \\*
+       & LAVE (0,42) & 857 & 501 & 976 & 398 & 0,6311 & 0,6829 & 0,6560 & $+$308 / $-$234 / ròng $+$74 \\
+\midrule
+ReVeal & B0 (0,30) & 114 & 727 & 1.317 & 116 & 0,1356 & 0,4957 & 0,2129 & --- \\*
+       & B2 (0,12) & 151 & 1.125 & 919 & 79 & 0,1183 & 0,6565 & 0,2005 & --- \\*
+       & PQVE (0,16) & 111 & 201 & 1.843 & 119 & 0,3558 & 0,4826 & 0,4096 & Mốc đối chứng \\*
+       & LAVE (0,20) & 102 & 108 & 1.936 & 128 & 0,4857 & 0,4435 & 0,4636 & $+$125 / $-$41 / ròng $+$84 \\
+\end{longtable}
+}
 
 \section{Phân tích đóng góp của các thành phần}\label{sec:kq_thanhphan}
 
@@ -119,7 +157,7 @@ Mục này tách lợi ích của LAVE so với PQVE ở Mục~\ref{sec:kq_chinh
 \singlespacing
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
-\caption{Hiệu số theo chuỗi PQVE, LAVE-47, LAVE trên split test, kèm CI 95\% bằng bootstrap \cite{KQAblationNoInter}.}\label{tab:kq_chuoi}\\
+\caption[Hiệu số theo chuỗi PQVE, LAVE-47, LAVE trên split test, kèm CI 95\% bằng bootstrap.]{Hiệu số theo chuỗi PQVE, LAVE-47, LAVE trên split test, kèm CI 95\% bằng bootstrap \cite{KQAblationNoInter}.}\label{tab:kq_chuoi}\\
 \toprule
 So sánh & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
@@ -160,7 +198,7 @@ Hiệu số được tính là LAVE trừ biến thể, nên $\Delta$ dương ng
 \singlespacing
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}l>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{3.1cm}@{}}
-\caption{Hiệu số giữa LAVE và các biến thể bỏ từng nhóm tín hiệu trên split test, kèm CI 95\% bằng bootstrap \cite{KQModelComparison}.}\label{tab:kq_bo}\\
+\caption[Hiệu số giữa LAVE và các biến thể bỏ từng nhóm tín hiệu trên split test, kèm CI 95\% bằng bootstrap.]{Hiệu số giữa LAVE và các biến thể bỏ từng nhóm tín hiệu trên split test, kèm CI 95\% bằng bootstrap \cite{KQModelComparison}.}\label{tab:kq_bo}\\
 \toprule
 LAVE $-$ biến thể & Bộ dữ liệu & $\Delta$AP\newline[CI 95\%] & $\Delta$AUROC\newline[CI 95\%] & $\Delta$MCC\newline[CI 95\%] \\
 \midrule
@@ -186,7 +224,14 @@ Bỏ đồ thị khỏi B2 & ReVeal & $+0{,}0445$\newline[$+0{,}0049$; $+0{,}080
 
 Trên ReVeal, tín hiệu khi đảo nhãn là nhóm đóng góp nhiều nhất. Bỏ nhóm này làm LAVE giảm MCC $0{,}0434$ với CI nằm hoàn toàn trên 0 và vượt biên $\delta$, giảm AUROC $0{,}0156$ với CI nằm trên 0 nhưng chưa tới biên, và giảm AP $0{,}0680$. CPG trong prompt B2 cũng có ích trên ReVeal: thay B2 bằng B2-nocpg làm MCC giảm $0{,}0366$, vượt biên $\delta$, và AUROC giảm $0{,}0142$, chưa tới biên. Trên Devign, không biến thể nào làm LAVE giảm đáng kể, vì cận trên CI của $\Delta$AUROC đều nhỏ hơn 0,02, nên có bằng chứng loại trừ lợi ích xếp hạng từ 0,02 trở lên của từng nhóm, còn CI của $\Delta$MCC đều chứa 0. Tín hiệu khi xóa nhãn và điểm của ví dụ ngẫu nhiên gần như không đóng góp về xếp hạng trên cả hai bộ dữ liệu, với cận trên CI của $\Delta$AUROC nhỏ hơn 0,02 ở mọi trường hợp. Riêng ví dụ ngẫu nhiên trên ReVeal có $\Delta$MCC $+0{,}0123$ với CI nằm hoàn toàn trên 0, nhưng chưa tới biên $\delta$ \cite{KQModelComparison}.
 
-Như vậy, trong các tín hiệu từ GRACE, phản ứng của LLM khi nhãn của ví dụ bị đảo là tín hiệu có ích nhất, nhưng chỉ rõ trên ReVeal. Kết quả này nối tiếp RQ2 và làm rõ thêm RQ6 theo hai cách khác nhau. Với RQ2, Chương 3 mới chỉ cho thấy đảo nhãn của ví dụ làm LLM đổi dự đoán trên nhiều hàm. Phân tích ở đây cho thấy thêm rằng sự thay đổi đó không chỉ là nhiễu, vì nó mang thông tin về việc hàm có lỗ hổng hay không, ít nhất trên ReVeal. Với RQ6, câu trả lời chung cho toàn bộ khối tín hiệu từ GRACE đã có ở Mục~\ref{sec:kq_chinh}. Phân tích ở đây cho biết thêm rằng, trong khối đó, tín hiệu khi đảo nhãn là phần đóng góp rõ nhất, còn tín hiệu khi xóa nhãn và khi dùng ví dụ ngẫu nhiên gần như không đóng góp về xếp hạng.
+Như vậy, trong các tín hiệu từ GRACE, phản ứng của LLM khi nhãn của ví dụ bị đảo là tín hiệu có ích nhất, nhưng chỉ rõ trên ReVeal. Kết quả này nối tiếp RQ2 và làm rõ thêm RQ6 theo hai cách khác nhau. Với RQ2, Chương 3 mới chỉ cho thấy đảo nhãn của ví dụ làm LLM đổi dự đoán trên nhiều hàm. Phân tích ở đây cho thấy thêm rằng sự thay đổi đó không chỉ là nhiễu, vì nó mang thông tin về việc hàm có lỗ hổng hay không, ít nhất trên ReVeal. Với RQ6, câu trả lời chung cho toàn bộ khối tín hiệu từ GRACE đã có ở Mục~\ref{sec:kq_chinh}. Phân tích ở đây cho biết thêm rằng, trong khối đó, tín hiệu khi đảo nhãn là phần đóng góp rõ nhất, còn tín hiệu khi xóa nhãn và khi dùng ví dụ ngẫu nhiên gần như không đóng góp về xếp hạng. Hình~\ref{fig:ch5_ablation_ci} trực quan hóa bảy phép so sánh từ Bảng~\ref{tab:kq_delta} (cặp LAVE $-$ PQVE), Bảng~\ref{tab:kq_chuoi} và Bảng~\ref{tab:kq_bo} bên cạnh mốc không khác biệt và biên thực tế $\delta = 0{,}02$ (AUROC) và $\delta = 0{,}03$ (MCC).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/ch5_ablation_ci.pdf}
+\caption[Khoảng tin cậy 95\% bootstrap cho $\Delta\text{AUROC}$ và $\Delta\text{MCC}$ khi thêm hoặc cắt bỏ từng nhóm thành phần của LAVE, đối chiếu với biên $\delta = 0{,}02$ (AUROC) và $\delta = 0{,}03$ (MCC).]{Khoảng tin cậy 95\% bootstrap cho $\Delta\text{AUROC}$ và $\Delta\text{MCC}$ khi thêm hoặc cắt bỏ từng nhóm thành phần của LAVE, đối chiếu với biên $\delta = 0{,}02$ (AUROC) và $\delta = 0{,}03$ (MCC) \cite{KQModelComparison,KQAblationNoInter}.}
+\label{fig:ch5_ablation_ci}
+\end{figure}
 % Vì biến thể này bỏ cùng lúc điểm B2-flip và độ nhạy $q_2$, phép so sánh chưa tách được phần của riêng độ nhạy. Trên Devign, các nhóm tín hiệu có thể thay thế được cho nhau, nên bỏ riêng một nhóm không làm LAVE giảm đáng kể, trong khi bỏ toàn bộ các tín hiệu từ GRACE thì LAVE trở thành PQVE và giảm rõ như ở Mục~\ref{sec:kq_chinh}.
 
 \section{Hạn chế}\label{sec:hanche}

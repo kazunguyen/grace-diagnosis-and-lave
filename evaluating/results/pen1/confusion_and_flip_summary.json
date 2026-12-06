@@ -1,0 +1,131 @@
+{
+  "schema": "confusion_and_flip_summary_v1",
+  "step7_predictions_sha256": "ea03929bdcb37c6b25570e89c632ccd4fa142f09c692c4d438de4dfb08cd7d62",
+  "pqve_predictions_sha256": "eeeb1df7bbcaf2af140061327a9148c1920e4163293d4c9ed7d563f5e00dfe7f",
+  "datasets": {
+    "devign": {
+      "n": 2732,
+      "positive": 1255,
+      "negative": 1477,
+      "models": {
+        "B0": {
+          "tau": 0.98,
+          "TP": 301,
+          "FP": 245,
+          "TN": 1232,
+          "FN": 954,
+          "precision": 0.5512820512820513,
+          "recall": 0.2398406374501992,
+          "F1": 0.33425874514158804,
+          "accuracy": 0.5611273792093704
+        },
+        "B2": {
+          "tau": 0.7,
+          "TP": 795,
+          "FP": 849,
+          "TN": 628,
+          "FN": 460,
+          "precision": 0.4835766423357664,
+          "recall": 0.6334661354581673,
+          "F1": 0.5484649879268714,
+          "accuracy": 0.5208638360175696
+        },
+        "PQVE": {
+          "tau": 0.46,
+          "TP": 747,
+          "FP": 465,
+          "TN": 1012,
+          "FN": 508,
+          "precision": 0.6163366336633663,
+          "recall": 0.595219123505976,
+          "F1": 0.6055938386704499,
+          "accuracy": 0.6438506588579795
+        },
+        "LAVE": {
+          "tau": 0.42,
+          "TP": 857,
+          "FP": 501,
+          "TN": 976,
+          "FN": 398,
+          "precision": 0.6310751104565537,
+          "recall": 0.6828685258964143,
+          "F1": 0.6559510141599693,
+          "accuracy": 0.6709370424597365
+        }
+      },
+      "lave_vs_pqve_paired_flips": {
+        "both_correct": 1525,
+        "lave_fixed_pqve_total": 308,
+        "lave_fixed_fn_to_tp": 175,
+        "lave_fixed_fp_to_tn": 133,
+        "lave_broke_pqve_total": 234,
+        "lave_broke_tp_to_fn": 65,
+        "lave_broke_tn_to_fp": 169,
+        "both_wrong": 665,
+        "net_gain": 74
+      }
+    },
+    "reveal": {
+      "n": 2274,
+      "positive": 230,
+      "negative": 2044,
+      "models": {
+        "B0": {
+          "tau": 0.3,
+          "TP": 114,
+          "FP": 727,
+          "TN": 1317,
+          "FN": 116,
+          "precision": 0.13555291319857313,
+          "recall": 0.4956521739130435,
+          "F1": 0.21288515406162467,
+          "accuracy": 0.6292875989445911
+        },
+        "B2": {
+          "tau": 0.12,
+          "TP": 151,
+          "FP": 1125,
+          "TN": 919,
+          "FN": 79,
+          "precision": 0.11833855799373041,
+          "recall": 0.6565217391304348,
+          "F1": 0.200531208499336,
+          "accuracy": 0.47053649956024624
+        },
+        "PQVE": {
+          "tau": 0.16,
+          "TP": 111,
+          "FP": 201,
+          "TN": 1843,
+          "FN": 119,
+          "precision": 0.3557692307692308,
+          "recall": 0.4826086956521739,
+          "F1": 0.4095940959409594,
+          "accuracy": 0.8592788038698329
+        },
+        "LAVE": {
+          "tau": 0.2,
+          "TP": 102,
+          "FP": 108,
+          "TN": 1936,
+          "FN": 128,
+          "precision": 0.4857142857142857,
+          "recall": 0.4434782608695652,
+          "F1": 0.4636363636363637,
+          "accuracy": 0.8962181178540017
+        }
+      },
+      "lave_vs_pqve_paired_flips": {
+        "both_correct": 1913,
+        "lave_fixed_pqve_total": 125,
+        "lave_fixed_fn_to_tp": 11,
+        "lave_fixed_fp_to_tn": 114,
+        "lave_broke_pqve_total": 41,
+        "lave_broke_tp_to_fn": 20,
+        "lave_broke_tn_to_fp": 21,
+        "both_wrong": 195,
+        "net_gain": 84
+      }
+    }
+  }
+}

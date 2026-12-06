@@ -50,7 +50,9 @@ def dataset_splits() -> dict:
         train = jsonl(FREEZE / ds / "train_manifest.jsonl")
         kept = [r for r in train if r["keep_in_bank"]]
         res = {"train": {"original": len(train), "original_positive": sum(r["label"] for r in train),
-                         "cleaned": len(kept), "cleaned_positive": sum(r["label"] for r in kept)}}
+                         "original_positive_rate": float(sum(r["label"] for r in train) / len(train)),
+                         "cleaned": len(kept), "cleaned_positive": sum(r["label"] for r in kept),
+                         "cleaned_positive_rate": float(sum(r["label"] for r in kept) / len(kept))}}
         for split in ("validation", "test"):
             t = labels[(labels.dataset == ds) & (labels.split == split)]
             res[split] = {"n": int(len(t)), "positive": int(t.target_label.sum()),
@@ -70,11 +72,17 @@ def b3_pool() -> dict:
             for k in approve:
                 approve[k] += int(ok.get(k, False))
             both += int(all(ok.get(k, False) for k in approve))
-        summary = json.loads((B3 / "prompt_summaries" / f"summary_{ds}_test.json").read_text(encoding="utf-8"))
-        res = {"candidate_pairs": len(jsonl(B3 / "pairs" / f"{ds}_pairs.jsonl")), "reviewed": len(reviewed),
+        summary_val = json.loads((B3 / "prompt_summaries" / f"summary_{ds}_validation.json").read_text(encoding="utf-8"))
+        summary_test = json.loads((B3 / "prompt_summaries" / f"summary_{ds}_test.json").read_text(encoding="utf-8"))
+        candidates = jsonl(B3 / "pairs" / f"{ds}_pairs.jsonl")
+        accepted = jsonl(B3 / "pairs" / f"accepted_{ds}.jsonl")
+        res = {"candidate_pairs": len(candidates), "reviewed": len(reviewed),
                "approved_reviewer_A": approve["sim-reviewer-A"], "approved_reviewer_B": approve["sim-reviewer-B"],
-               "approved_both": both, "accepted_after_dedup": len(jsonl(B3 / "pairs" / f"accepted_{ds}.jsonl")),
-               "feasible_after_length_filter": summary["feasible_pairs"]}
+               "approved_both": both, "accepted_after_dedup": len(accepted),
+               "accepted_share_of_candidates": float(len(accepted) / len(candidates)),
+               "feasible_after_length_filter": summary_test["feasible_pairs"],
+               "distinct_pairs_used_validation": summary_val["distinct_pairs_used"],
+               "distinct_pairs_used_test": summary_test["distinct_pairs_used"]}
         recovery = REPO / "GRACE/output/b3v2/recovery/devign_patched_review_pairs.jsonl"
         if ds == "devign" and recovery.exists():
             with recovery.open(encoding="utf-8") as f:

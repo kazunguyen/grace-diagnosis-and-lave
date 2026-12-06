@@ -8,13 +8,17 @@ Mỗi script so sánh một cặp mô hình A, B trên tập test của Devign v
 
 ```
 evaluating/
-├── common.py            # phần dùng chung
-├── summarize.py         # gộp kết quả thành summary.md cho từng thư mục
-├── export_benchmark.py  # gộp mọi phép đánh giá của một cấu hình thành benchmark.json
-├── run_all.sh           # chạy tất cả (hoặc chọn thư mục / cấu hình)
-├── model_comparison/    # so sánh theo cặp P_post, P_pre, B2, B0 và SUP-LR (9 script)
-├── ablation_rq2_rq4/    # LAVE so với các biến thể bỏ thành phần và với PQVE (5 script)
-└── results/pen1/{model_comparison,ablation_rq2_rq4}/   # JSON từng phép so sánh, logs/, summary.md
+├── common.py                      # phần dùng chung
+├── summarize.py                   # gộp kết quả thành summary.md cho từng thư mục
+├── export_benchmark.py            # gộp mọi phép đánh giá của một cấu hình thành benchmark.json
+├── report_facts.py                # xuất số liệu mô tả cho Bảng 3.1, 3.3, 4.5 và Hình 4.1 -> results/pen1/report_facts.json
+├── confusion_and_flip_analysis.py # xuất ma trận nhầm lẫn và ca sửa lỗi (Bảng 5.3) -> results/pen1/confusion_and_flip_summary.json
+├── plot_figures.py                # xuất biểu đồ Chương 5 (Hình 5.1, Hình 5.2) từ JSON kết quả vào figures/
+├── figures/                       # biểu đồ đánh giá được sinh tự động bởi plot_figures.py
+├── run_all.sh                     # chạy tất cả (hoặc chọn thư mục / cấu hình)
+├── model_comparison/              # so sánh theo cặp P_post, P_pre, B2, B0 và SUP-LR (9 script)
+├── ablation_rq2_rq4/              # LAVE so với các biến thể bỏ thành phần và với PQVE (5 script)
+└── results/pen1/                  # JSON từng phép so sánh, benchmark.json, report_facts.json, confusion_and_flip_summary.json, logs/, summary.md
 ```
 
 ## Các file
@@ -58,3 +62,20 @@ python evaluating/export_benchmark.py --config pen1    # gộp thành benchmark.
 
 - **Output:** `evaluating/results/pen1/<thư mục>/<tên>.json` (từng phép so sánh), `summary.md`; `evaluating/results/pen1/benchmark.json` (tất cả).
 - **Tùy chọn:** `--report-docx FILE.docx` đối chiếu từng giá trị với bảng của file báo cáo.
+
+## Số liệu phụ trợ và biểu đồ cho báo cáo PDF
+
+Chạy từ thư mục gốc repo (tương thích cả Windows và WSL) để tái tạo đầy đủ dữ liệu JSON và biểu đồ vector trong báo cáo khóa luận:
+
+```bash
+python evaluating/report_facts.py
+python evaluating/confusion_and_flip_analysis.py
+python evaluating/model_comparison/sup_lr_vs_b2_by_commit.py
+python evaluating/plot_figures.py
+python evaluating/plot_figures.py --out-dir REPORT-LATEX/images --formats pdf
+```
+
+- `report_facts.py` → `results/pen1/report_facts.json` (dùng cho **Bảng 3.1**, **Bảng 3.3**, **Hình 4.1**, **Bảng 4.5**).
+- `confusion_and_flip_analysis.py` → `results/pen1/confusion_and_flip_summary.json` (dùng cho **Bảng 5.3**).
+- `model_comparison/sup_lr_vs_b2_by_commit.py` → `results/pen1/model_comparison/sup_lr_vs_b2_by_commit.json` (dùng cho **Bảng 3.13**).
+- `plot_figures.py` → `ch5_model_comparison.{pdf,png}` (**Hình 5.1**) và `ch5_ablation_ci.{pdf,png}` (**Hình 5.2**).
