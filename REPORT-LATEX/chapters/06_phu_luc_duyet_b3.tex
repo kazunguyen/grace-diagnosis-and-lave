@@ -1,0 +1,64 @@
+\chapter{Quy trình duyệt cặp ví dụ đối lập của B3}\label{app:duyet_b3}
+
+Phụ lục này mô tả chi tiết bước duyệt các cặp ứng viên trước khi đưa vào bộ cặp ví dụ đối lập của B3 (Mục~\ref{sec:cai_tien_contrastive}), gồm mô hình đã thực hiện việc duyệt, prompt đã dùng để giao việc và hai bộ luật duyệt. Mọi số liệu dưới đây được tính từ các bản ghi duyệt lưu trong kho mã nguồn của khóa luận\kqq{GRACE/B3v2/evidence/pairs/reviewed_devign.jsonl}{GRACE/B3v2/evidence/pairs/reviewed_reveal.jsonl}.
+
+\section{Mô hình thực hiện việc duyệt}
+
+Hai lượt duyệt không do người duyệt thật thực hiện. Một LLM là Claude Sonnet 5.5 (mã mô hình \texttt{claude-sonnet-5-5}) của Anthropic \cite{AnthropicModels}, chạy trong công cụ lập trình Claude Code \cite{AnthropicClaudeCode}, được giao đóng vai hai người duyệt. Mô hình không đọc rồi tự quyết định chấp thuận hay loại từng cặp. Thay vào đó, với mỗi vai, mô hình viết một bộ luật duyệt tất định bằng Python, gọi là vai thứ nhất (\texttt{sim-reviewer-A}) và vai thứ hai (\texttt{sim-reviewer-B})\kq{GRACE/B3v2/review_sim.py}. Hai bộ luật được chạy tự động trên toàn bộ 219 cặp ứng viên của Devign và 1.522 cặp ứng viên của ReVeal. Bước này không gọi LLM, nên chạy lại luật trên cùng các cặp luôn cho cùng quyết định. Mỗi bản ghi duyệt đều mang trường \texttt{simulated\_by\_ai} có giá trị \texttt{true} để đánh dấu rằng quyết định không đến từ người duyệt thật.
+
+Prompt giao việc được gửi cho mô hình lúc 23:53 ngày 03/12/2026. Mô hình viết bản luật đầu tiên lúc 00:03 ngày 04/12/2026, rồi hai phút sau tự sửa luật của vai thứ hai theo hướng chặt hơn: tách các lớp thay đổi thành nhóm mạnh và nhóm yếu (Bảng~\ref{tab:app_lop}), và bỏ các từ quá chung như \textit{fix}, \textit{check}, \textit{error} khỏi danh sách từ chỉ điểm yếu trong tiêu đề commit. Bản luật sau khi sửa được chạy chính thức lúc 11:55 ngày 04/12/2026 và được lưu trong kho mã nguồn ở commit \texttt{4c31a1c}. Khi chạy lại bản luật này trên các cặp ứng viên đã lưu, số cặp được mỗi vai chấp thuận trùng khớp với Bảng~\ref{tab:contrastive_pool}.
+
+\section{Prompt giao việc duyệt}
+
+Việc duyệt được giao trong cùng một prompt với các việc dựng cặp ứng viên, viết thuật toán sinh key difference và chạy lại các arm của nhóm B3. Khung dưới đây trình bày phần của prompt liên quan đến việc duyệt. Phần này được diễn đạt lại theo văn phong học thuật và chỉ giữ hai yêu cầu chính là vai của mô hình và mục tiêu về tỷ lệ cặp được chấp thuận.
+
+\begin{quote}
+\itshape Sau khi dựng xong các cặp ứng viên, đóng vai hai người duyệt để duyệt và xác nhận từng cặp, với mục tiêu tỷ lệ cặp được chấp thuận đạt ít nhất 75\%.
+\end{quote}
+
+Prompt không quy định tiêu chí duyệt cụ thể, nên hai nhóm tiêu chí ở Mục~\ref{sec:app_vai_a} và Mục~\ref{sec:app_vai_b} do chính mô hình đề ra khi viết luật. Mục tiêu 75\% không đạt được: sau hai lượt duyệt và bước loại cặp dùng lại hàm không có lỗ hổng, bộ cặp chỉ giữ 41,6\% số cặp ứng viên trên Devign và 15,6\% trên ReVeal (Bảng~\ref{tab:contrastive_pool}). Luật không được nới lỏng để đạt mục tiêu này.
+
+\section{Luật của vai thứ nhất: cặp tối thiểu của cùng một hàm}\label{sec:app_vai_a}
+
+Vai thứ nhất kiểm tra hai hàm trong cặp có đúng là hai phiên bản của cùng một hàm và chỉ khác nhau tối thiểu hay không. Hai hàm được tách thành dãy token C, rồi được so bằng lớp \texttt{SequenceMatcher} của thư viện chuẩn Python để lấy tỷ lệ giống nhau $r$ giữa hai dãy token và danh sách các đoạn thay đổi biến hàm có lỗ hổng thành hàm còn lại. Cặp được chấp thuận khi thỏa cả ba điều kiện sau:
+\begin{itemize}
+\item \textbf{Cùng một hàm:} tên hàm của hai hàm, tức định danh đầu tiên đứng ngay trước dấu ngoặc mở, trùng nhau và $r \ge 0{,}6$.
+\item \textbf{Khác nhau tối thiểu:} $r \ge 0{,}85$ và có không quá 6 đoạn thay đổi.
+\item \textbf{Key difference khớp với mã:} key difference dựng lại từ hai hàm và tiêu đề commit phải trùng nguyên văn với key difference đã lưu trong cặp, tức key difference chỉ trích những dòng mã thật sự thay đổi.
+\end{itemize}
+
+Trên Devign, vai thứ nhất loại 31 cặp, và cả 31 cặp đều không thỏa điều kiện khác nhau tối thiểu, trong đó một cặp còn không thỏa điều kiện cùng một hàm. Trên ReVeal, vai này loại 663 cặp, gồm 640 cặp không thỏa điều kiện khác nhau tối thiểu và 403 cặp không thỏa điều kiện cùng một hàm, vì một cặp có thể vi phạm cả hai điều kiện. Không cặp nào bị loại vì key difference không khớp với mã, do key difference của mọi cặp đều được sinh bằng cùng một thuật toán tất định.
+
+\section{Luật của vai thứ hai: thay đổi sửa lỗi bảo mật}\label{sec:app_vai_b}
+
+Vai thứ hai kiểm tra phần khác nhau giữa hai hàm có phải là một thay đổi sửa lỗi bảo mật và đi đúng chiều sửa lỗi hay không. Luật này dựa trên cách thuật toán sinh key difference phân loại từng đoạn thay đổi vào một trong 24 lớp thay đổi\kq{GRACE/B3v2/key_difference.py}, và chia các lớp đó thành ba nhóm như Bảng~\ref{tab:app_lop}.
+
+\begin{table}[H]
+\centering
+\small
+\caption[Ba nhóm lớp thay đổi dùng trong luật của vai thứ hai.]{Ba nhóm lớp thay đổi dùng trong luật của vai thứ hai. Tên lớp được giữ như trong mã nguồn.}\label{tab:app_lop}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Nhóm & Các lớp thay đổi \\
+\midrule
+Mạnh (14 lớp) & Thêm kiểm tra biên (\texttt{bounds\_check}), sửa điều kiện biên (\texttt{boundary\_condition}), thêm kiểm tra NULL (\texttt{null\_check}), giới hạn kích thước (\texttt{size\_clamped}), giải phóng tài nguyên (\texttt{resource\_release}), khởi tạo vùng nhớ bằng 0 (\texttt{zero\_init}), khởi tạo biến (\texttt{initialization}), đổi kiểu số nguyên (\texttt{integer\_type}), thêm ép kiểu (\texttt{cast\_added}), đổi hằng số (\texttt{constant\_changed}), thêm kiểm tra lỗi (\texttt{error\_check}), siết điều kiện (\texttt{condition\_strengthened}), thêm điều kiện (\texttt{condition\_added}), thêm lệnh thoát sớm (\texttt{control\_flow\_exit}). \\
+\addlinespace
+Yếu (7 lớp) & Thêm lời gọi hàm (\texttt{call\_added}), bỏ lời gọi hàm (\texttt{call\_removed}), đổi đối số (\texttt{argument\_changed}), đổi biến (\texttt{variable\_changed}), thêm câu lệnh (\texttt{statement\_added}), bỏ câu lệnh (\texttt{statement\_removed}), đổi hàm được gọi (\texttt{call\_target\_changed}). \\
+\addlinespace
+Hình thức (3 lớp) & Đổi tên (\texttt{rename}), thêm từ bổ nghĩa hoặc macro (\texttt{qualifier\_added}), thay đổi không phân loại được (\texttt{code\_modified}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cặp được chấp thuận khi thỏa cả ba điều kiện sau:
+\begin{itemize}
+\item \textbf{Không chỉ có thay đổi hình thức:} có ít nhất một đoạn thay đổi thuộc nhóm mạnh hoặc nhóm yếu.
+\item \textbf{Có dấu hiệu sửa lỗi bảo mật:} có ít nhất một đoạn thay đổi thuộc nhóm mạnh; hoặc, chỉ với Devign, có đoạn thay đổi thuộc nhóm yếu và tiêu đề của commit sửa lỗi chứa một từ chỉ điểm yếu. Các từ này được so khớp không phân biệt chữ hoa, chữ thường, gồm \textit{overflow}, \textit{underflow}, \textit{leak}, \textit{null}, \textit{crash}, \textit{bound}, \textit{uninit}, \textit{use-after}, \textit{race}, \textit{cve}, \textit{vulnerab}, \textit{integer}, \textit{double-free}, \textit{out-of}, \textit{buffer}, \textit{segfault}, \textit{corrupt}, \textit{invalid}, \textit{oob}, \textit{unsafe}, \textit{denial}, \textit{off-by-one}, \textit{memory}, \textit{sanit} và \textit{validat}. ReVeal không có thông tin commit, nên chỉ cặp có đoạn thay đổi thuộc nhóm mạnh mới được chấp thuận.
+\item \textbf{Không bỏ điều kiện bảo vệ:} không có đoạn thay đổi nào xóa hoặc thay một đoạn mã chứa từ khóa \texttt{if} bằng một đoạn không chứa \texttt{if}, vì thay đổi như vậy nhiều khả năng đi ngược chiều sửa lỗi.
+\end{itemize}
+
+Trên Devign, vai thứ hai loại 113 cặp, gồm 14 cặp có đoạn thay đổi bỏ điều kiện bảo vệ và 99 cặp không đủ dấu hiệu sửa lỗi bảo mật, trong đó 29 cặp chỉ có thay đổi hình thức. Trên ReVeal, vai này loại 1.121 cặp, gồm 333 cặp bỏ điều kiện bảo vệ và 788 cặp không đủ dấu hiệu sửa lỗi bảo mật, trong đó 254 cặp chỉ có thay đổi hình thức. Tỷ lệ loại trên ReVeal cao hơn hẳn vì các cặp ReVeal được ghép theo độ tương đồng của mã chứ không phải từ bản vá thật, nên phần khác nhau giữa hai hàm thường không phải là một thay đổi sửa lỗi.
+
+\section{Giới hạn của bước duyệt}
+
+Chỉ cặp được cả hai vai chấp thuận mới đi tiếp sang bước loại cặp dùng lại hàm không có lỗ hổng và bước lọc theo độ dài prompt, để còn lại 84 cặp trên Devign và 201 cặp trên ReVeal (Bảng~\ref{tab:contrastive_pool}). Vì hai bộ luật do một LLM tự đề ra và chỉ xét mã ở mức token cùng với tiêu đề commit, chúng có thể chấp thuận những cặp mà phần khác nhau không thật sự liên quan đến lỗ hổng, hoặc loại những bản vá hợp lệ nhưng có dạng ít gặp. Các luật cũng chưa được chuyên gia bảo mật kiểm tra lại, nên chất lượng của bộ cặp ví dụ đối lập là một giới hạn của thí nghiệm B3, như đã nêu ở phần hạn chế của Chương~5.
